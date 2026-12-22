@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/openclaw/content-job.schema.json",
+  "title": "Content Factory Job",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "type",
+    "goal",
+    "constraints"
+  ],
+  "properties": {
+    "type": {
+      "const": "content.create"
+    },
+    "goal": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 4000
+    },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "budget_usd",
+        "publish_mode",
+        "max_retries_per_step"
+      ],
+      "properties": {
+        "budget_usd": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0
+        },
+        "publish_mode": {
+          "const": "draft_only"
+        },
+        "max_retries_per_step": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "platform": {
+          "type": "string",
+          "enum": [
+            "youtube_shorts",
+            "tiktok",
+            "instagram_reels",
+            "facebook_reels",
+            "unspecified"
+          ]
+        },
+        "language": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "duration_seconds": {
+          "type": "integer",
+          "minimum": 5,
+          "maximum": 180
+        },
+        "aspect_ratio": {
+          "const": "9:16"
+        }
+      }
+    }
+  }
+}
