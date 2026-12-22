@@ -9,20 +9,29 @@ const token = process.env.OPENCLAW_GATEWAY_TOKEN;
 const origin = process.env.OPENCLAW_CONTROL_UI_ORIGIN;
 const googleKeyAvailable = Boolean(process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY);
 const groqKeyAvailable = Boolean(process.env.GROQ_API_KEY);
-const modelProvider = process.env.OPENCLAW_MODEL_PROVIDER || (googleKeyAvailable ? "google" : groqKeyAvailable ? "groq" : "google");
-const modelId = process.env.OPENCLAW_MODEL_ID ||
-  ({ google: "gemini-3.8-flash", groq: "openai/gpt-oss-120b", openrouter: "openrouter/free" }[modelProvider] || "gemini-3.8-flash");
-const modelApiKeyEnv = process.env.OPENCLAW_MODEL_API_KEY_ENV ||
-  ({ groq: "GROQ_API_KEY", openrouter: "OPENROUTER_API_KEY" }[modelProvider] ||
-    `${modelProvider.toUpperCase().replace(/[^A-Z0-9_]/g, "_")}_API_KEY`);
-const modelBaseUrl = process.env.OPENCLAW_MODEL_BASE_URL ||
-  ({ groq: "https://api.groq.com/openai/v1", openrouter: "https://openrouter.ai/api/v1" }[modelProvider]);
-const fallbackModel = modelProvider === "google"
-  ? (groqKeyAvailable ? "groq/openai/gpt-oss-120b" : null)
-  : (modelProvider !== "groq" && groqKeyAvailable
-      ? "groq/openai/gpt-oss-120b"
-      : googleKeyAvailable ? "google/gemini-3.8-flash" : null);
-const googleEnabled = modelProvider === "google" || fallbackModel?.startsWith("google/");
+const vaayaKeyAvailable = Boolean(process.env.VAAYA_API_KEY);
+const openrouterKeyAvailable = Boolean(process.env.OPENROUTER_API_KEY);
+const providerDefaults = {
+  google: { model: "gemini-3.8-flash" },
+  groq: { model: "openai/gpt-oss-120b", key: "GROQ_API_KEY", baseUrl: "https://api.groq.com/openai/v1" },
+  vaaya: { model: "deepseek/deepseek-v4.1-flash:free", key: "VAAYA_API_KEY", baseUrl: "https://vaaya.ai/api/llm/v1" },
+  openrouter: { model: "openai/gpt-oss-120b:free", key: "OPENROUTER_API_KEY", baseUrl: "https://openrouter.ai/api/v1" }
+};
+const availableProviders = [
+  ...(googleKeyAvailable ? ["google"] : []),
+  ...(groqKeyAvailable ? ["groq"] : []),
+  ...(vaayaKeyAvailable ? ["vaaya"] : []),
+  ...(openrouterKeyAvailable ? ["openrouter"] : [])
+];
+const modelProvider = process.env.OPENCLAW_MODEL_PROVIDER || availableProviders[0] || "google";
+const selectedProvider = providerDefaults[modelProvider];
+const modelId = process.env.OPENCLAW_MODEL_ID || selectedProvider?.model || "gemini-3.8-flash";
+const modelApiKeyEnv = process.env.OPENCLAW_MODEL_API_KEY_ENV || selectedProvider?.key;
+const modelBaseUrl = process.env.OPENCLAW_MODEL_BASE_URL || selectedProvider?.baseUrl;
+const fallbackModels = availableProviders
+  .filter((provider) => provider !== modelProvider)
+  .map((provider) => `${provider}/${providerDefaults[provider].model}`);
+const googleEnabled = availableProviders.includes("google") || modelProvider === "google";
 
 if (!/^[a-z][a-z0-9_-]{0,63}$/i.test(modelProvider) || !/^[A-Za-z0-9_]{1,80}$/.test(modelApiKeyEnv)) {
   console.error("OPENCLAW_MODEL_PROVIDER or OPENCLAW_MODEL_API_KEY_ENV is invalid.");
@@ -39,8 +48,8 @@ if (modelProvider !== "google") {
     console.error("A non-Google model requires OPENCLAW_MODEL_BASE_URL to be an HTTPS URL.");
     process.exit(1);
   }
-  if (!process.env[modelApiKeyEnv]) {
-    console.error(`Missing model API credential in environment variable ${modelApiKeyEnv}.`);
+  if (!modelApiKeyEnv || !process.env[modelApiKeyEnv]) {
+    console.error(`Missing model API credential in environment variable ${modelApiKeyEnv || "OPENCLAW_MODEL_API_KEY_ENV"}.`);
     process.exit(1);
   }
 }
@@ -84,7 +93,7 @@ function applyModelConfig(config) {
   config.agents.defaults.model = {
     ...(config.agents.defaults.model || {}),
     primary: `${modelProvider}/${modelId}`,
-    fallbacks: fallbackModel ? [fallbackModel] : []
+    fallbacks: fallbackModels
   };
   config.plugins = {
     ...(config.plugins || {}),
@@ -94,14 +103,21 @@ function applyModelConfig(config) {
       ? { ...(config.plugins?.entries || {}), google: { ...(config.plugins?.entries?.google || {}), enabled: true } }
       : (config.plugins?.entries || {})
   };
-  if (modelProvider !== "google") {
-    addOpenAIProvider(config, modelProvider, modelId, modelBaseUrl, modelApiKeyEnv);
+  for (const provider of availableProviders) {
+    if (provider === "google") continue;
+    const definition = providerDefaults[provider];
+    addOpenAIProvider(
+      config,
+      provider,
+      provider === modelProvider ? modelId : definition.model,
+      provider === modelProvider ? modelBaseUrl : definition.baseUrl,
+      provider === modelProvider ? modelApiKeyEnv : definition.key
+    );
   }
-  if (!groqKeyAvailable && modelProvider !== "groq" && config.models?.providers?.groq) {
-    delete config.models.providers.groq;
-  }
-  if (fallbackModel?.startsWith("groq/") && modelProvider !== "groq") {
-    addOpenAIProvider(config, "groq", "openai/gpt-oss-120b", "https://api.groq.com/openai/v1", "GROQ_API_KEY");
+  for (const provider of ["groq", "vaaya", "openrouter"]) {
+    if (!availableProviders.includes(provider) && provider !== modelProvider && config.models?.providers?.[provider]) {
+      delete config.models.providers[provider];
+    }
   }
   return config;
 }
