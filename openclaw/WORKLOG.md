@@ -111,3 +111,12 @@ Updated: 2026-12-23
 - Test coverage includes Gradio request ordering, default size/duration, invalid input rejection, SSE output parsing, and GPU quota errors.
 - Two other candidate Spaces (LTX 2.3 Turbo and Wan 2.2) returned HTTP 503 / paused; excluded from active provider list until they resume.
 - No credits, kudos, API keys, payment, or public publishing used.
+
+
+## Vietnamese TTS source sweep (2026-12-23)
+
+- Checked VieNeu-TTS v3 Turbo public ZeroGPU API schema and built-in voice list. Two anonymous inference requests were accepted by the queue but returned `event: error / data: null`; no audio generated. Marked as blocked/blacklisted pending maintainer fix.
+- Evaluated Kokoro-Vietnamese-Lite: Apache-2.0, 9.2 MB int8 ONNX, 2 Vietnamese voices, browser ONNX Runtime Web, no cloud inference credits. Requires the associated TypeScript phonemizer frontend and SEA-G2P dictionary. Best low-cost browser TTS candidate, not yet integrated.
+- Evaluated ZeroTTS: MIT, Vietnamese-first, 202M parameters, CPU streaming at roughly 0.5× real-time with ~70ms first audio, but model repo is 1.05GB; do not cohost with OpenClaw on 2GB without measuring memory.
+- Kokoro TTS Zero Space is English-focused, not selected for Vietnamese.
+- No audio credits or payments used.
