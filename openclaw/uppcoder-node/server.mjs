@@ -3,14 +3,28 @@ import os from "node:os";
 import path from "node:path";
 import { spawn } from "node:child_process";
 
-const port = Number.parseInt(process.env.PORT || process.env.OPENCLAW_GATEWAY_PORT || "18789", 10);
+const portValue = process.env.PORT ?? process.env.OPENCLAW_GATEWAY_PORT ?? "18789";
+const port = Number(portValue);
 const token = process.env.OPENCLAW_GATEWAY_TOKEN;
+const origin = process.env.OPENCLAW_CONTROL_UI_ORIGIN;
+
 if (!Number.isInteger(port) || port < 1 || port > 65535) {
   console.error("PORT must be a valid TCP port.");
   process.exit(1);
 }
 if (!token || token.length < 32) {
   console.error("OPENCLAW_GATEWAY_TOKEN is missing or too short. Set a random secret of at least 32 characters.");
+  process.exit(1);
+}
+let parsedOrigin;
+try {
+  parsedOrigin = new URL(origin);
+} catch {
+  console.error("OPENCLAW_CONTROL_UI_ORIGIN must be the app's exact HTTPS origin.");
+  process.exit(1);
+}
+if (parsedOrigin.protocol !== "https:" || parsedOrigin.origin !== origin || parsedOrigin.username || parsedOrigin.password) {
+  console.error("OPENCLAW_CONTROL_UI_ORIGIN must be a bare HTTPS origin without a path, query, credentials, or trailing slash.");
   process.exit(1);
 }
 
@@ -24,10 +38,9 @@ if (!fs.existsSync(configPath)) {
       mode: "local",
       bind: "lan",
       port,
+      publicOrigin: origin,
       auth: { mode: "token" },
-      ...(process.env.OPENCLAW_CONTROL_UI_ORIGIN
-        ? { controlUi: { allowedOrigins: [process.env.OPENCLAW_CONTROL_UI_ORIGIN] } }
-        : {})
+      controlUi: { allowedOrigins: [origin] }
     },
     agents: {
       defaults: {
@@ -40,7 +53,7 @@ if (!fs.existsSync(configPath)) {
     cron: { enabled: false }
   };
   fs.writeFileSync(configPath, JSON.stringify(config, null, 2) + "\n", { mode: 0o600, flag: "wx" });
-  console.log("Created first-run OpenClaw config with single-agent limits.");
+  console.log("Created first-run OpenClaw config with single-agent limits and an exact HTTPS origin allowlist.");
 }
 
 const cli = path.resolve("node_modules", ".bin", "openclaw");
