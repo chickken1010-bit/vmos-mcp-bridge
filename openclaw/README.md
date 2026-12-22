@@ -28,10 +28,10 @@ The provider account, app, runtime secrets and persistent state still need to be
 
 - [x] Native Node runtime scaffold added at `uppcoder-node/`.
 - [x] Node 26.15.1 pinned; package engines enforce supported runtime.
-- [x] Gateway bootstrap checks a strong token and never writes it to config or command arguments.
+- [x] Gateway bootstrap checks a strong token, requires a bare HTTPS origin, pins the Control UI origin allowlist, and never writes the token to config or command arguments.
 - [x] Single-agent limits, plugins disabled, swarm disabled, cron disabled.
 - [x] Deployment guide updated for Uppcoder's documented Node stack.
-- [x] Runtime safeguard tests added to GitHub Actions.
+- [x] Runtime integration/security tests added to GitHub Actions (token, origin, port, file permissions, generated config, and CLI arguments).
 - [ ] Spark plan confirmed inside the user's account.
 - [ ] Native Node app provisioned from this branch.
 - [ ] Provider secret and exact HTTPS Control UI origin configured.
