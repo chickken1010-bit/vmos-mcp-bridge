@@ -26,26 +26,26 @@ The repository includes a ready-to-run app under `openclaw/uppcoder-node/`. It u
 7. Set `OPENCLAW_CONTROL_UI_ORIGIN` to the exact HTTPS origin assigned to the app (for example, `https://your-app.example`, with no path, query, or trailing slash). The runtime refuses to start if this value is missing, non-HTTPS, or not a bare origin. Set it before the first start so the generated config contains both `gateway.publicOrigin` and an exact `gateway.controlUi.allowedOrigins` entry.
 8. Keep the app private while configuring it. After confirming token authentication and the exact origin, make the app reachable only as needed to access the Control UI. Do not disable Gateway authentication.
 9. Deploy and inspect logs. Confirm `GET /healthz` returns HTTP 200, then open the HTTPS app URL and authenticate using the Gateway token. A healthy HTTP listener alone does not prove the model provider works.
-10. Configure a model provider only after confirming a genuinely free, permitted option or obtaining explicit approval for any metered API. Hosting is free; model inference is not automatically free.
+10. The scaffold already selects `google/gemini-3.8-flash`; this only identifies the model and does not make API calls by itself. Add `GEMINI_API_KEY` only after confirming the project is eligible for Google's Free Tier in AI Studio. Do not link billing or enable paid usage. If the project is not eligible, leave model requests disabled rather than silently switching to a paid provider.
 
 ## Runtime behavior
 
 - One Gateway process, one app, one agent task at a time; child Node heap defaults to 1 GB unless the host explicitly supplies `NODE_OPTIONS`.
 - Gateway token is read from `OPENCLAW_GATEWAY_TOKEN`; it is never written into the generated config or passed as a process argument.
-- First boot creates `~/.openclaw/openclaw.json` with token auth, one-agent limits, plugins disabled, swarm disabled and cron disabled.
+- First boot creates `~/.openclaw/openclaw.json` with token auth, one-agent limits, only the bundled Google provider plugin enabled, swarm disabled and cron disabled.
 - OpenClaw state is stored under `OPENCLAW_STATE_DIR` or `~/.openclaw`. Confirm Uppcoder retains the app user's home files across restarts before relying on it for long-term credentials/sessions.
 - Startup requires `OPENCLAW_CONTROL_UI_ORIGIN`; the generated config pins both `gateway.publicOrigin` and `gateway.controlUi.allowedOrigins` to that exact HTTPS origin.
 - `/healthz` is liveness only; use startup logs and authenticated Gateway checks for actual readiness.
-- No local LLM, paid API, image generation, video generation or public publishing is enabled by this deployment scaffold.
+- No local LLM or paid API is configured. The bundled Google provider supports additional media capabilities, but this scaffold does not create or publish content automatically. Video generation remains off-limits unless the user explicitly requests it; public publishing always requires human approval.
 
 ## Free model option (text only)
 
-The runtime selects `google/gemini-3.8-flash` and allows only the bundled `google` provider plugin. This model has a standard Gemini API Free Tier with free input/output tokens when the Google project is eligible. The free tier is quota-limited, is not available to every project, and Google may use submitted prompts/responses to improve its products. Do not send passwords, private documents, or sensitive personal data through this tier. Check the project's actual limits in Google AI Studio before relying on it.
+The runtime selects `google/gemini-3.8-flash` and explicitly enables only the bundled `google` provider plugin. OpenClaw's current provider documentation lists this model ID. Gemini API Free Tier access is project/account eligibility dependent and quota-limited; do not assume a newly created key will be eligible or available. Google states that unpaid-tier prompts and responses may be used to improve its products. Do not send passwords, private documents, or sensitive personal data through this tier. Check the project's actual model availability and limits in Google AI Studio before relying on it.
 
 - Create/check a key at https://aistudio.google.com/apikey and store it only as the Uppcoder secret `GEMINI_API_KEY`.
 - Confirm the project remains on the Free tier and do not link billing or enable paid usage.
-- The free tier does **not** include Google Search grounding for Gemini 3.8 Flash. Use ordinary web research outside Gemini; never enable a grounding tool that can incur charges.
-- The runtime's `plugins.allow: ["google"]` is a narrow allowlist so the model provider can load without opening every optional plugin.
+- Do not enable Gemini Search grounding or other metered add-ons in this free-only deployment. Use ordinary web research outside Gemini unless current Google pricing and the project's eligibility have been verified.
+- The runtime's `plugins.allow: ["google"]` plus `plugins.entries.google.enabled: true` explicitly enables the provider while blocking unrelated optional plugins.
 - OpenClaw provider guide: https://docs.openclaw.ai/providers/google
 - Official model pricing and free-tier terms: https://ai.google.dev/gemini-api/docs/pricing
 
