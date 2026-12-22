@@ -213,3 +213,11 @@ Updated: 2026-12-23
 - SambaNova official rate-limit docs claim a no-card Free Tier (20 RPM / 20 RPD / 200k TPD per model), but the official plans page says a payment method and credit purchase are required before first inference. Marked unverified and not integrated until the conflict is resolved. No account or card added.
 - Together AI official support confirms no free trial and a minimum $5 credit purchase before API access. Blacklisted.
 - NVIDIA NIM hosted preview APIs offer trial credits (up to 5,000 on new accounts), but this is a credit-based evaluation offer rather than a permanent no-credit plan. Blacklisted under the project rule.
+
+
+## Local CPU-only LLM feasibility test (2026-12-23)
+
+- Found Qwen3-0.6B GGUF Q4_K_M (0.484 GB), Apache-2.0 source model, multilingual 100+ languages, 32K native context.
+- Added a CI job to run official llama.cpp server under a 1.2 GB memory / 1 CPU limit, with 2K context. This leaves roughly 800 MB of the Uppcoder 2 GB RAM budget for the OpenClaw Gateway.
+- The job sends a real OpenAI-compatible chat completion and verifies the output. It does not add a model or process to the live Uppcoder app.
+- If the test passes, this becomes an optional local no-key fallback for short/simple tasks; if it is too slow or memory-heavy, it stays out of production.
