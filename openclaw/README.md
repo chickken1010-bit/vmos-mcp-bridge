@@ -33,7 +33,7 @@ The provider account, app, runtime secrets and persistent state still need to be
 - [x] Default model set to Google Gemini 3.8 Flash (standard API Free Tier, subject to account eligibility and quota).
 - [x] Free-tier privacy, no-billing, and no-Google-Search-grounding constraints documented.
 - [x] Deployment guide updated for Uppcoder's documented Node stack.
-- [x] Runtime integration/security tests added to GitHub Actions (token, origin, port, file permissions, generated config, and CLI arguments).
+- [x] Runtime integration/security tests added to GitHub Actions, including installation of the pinned OpenClaw package and a real Gateway `/healthz` boot check (token, origin, port, file permissions, generated config, and CLI arguments).
 - [ ] Spark plan confirmed inside the user's account.
 - [ ] Native Node app provisioned from this branch.
 - [ ] `GEMINI_API_KEY` configured as a host secret for an eligible Free Tier project; no billing linked.
