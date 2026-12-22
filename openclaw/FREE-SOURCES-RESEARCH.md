@@ -22,7 +22,7 @@ Checked: 2026-12-23. This is a practical shortlist for the Content Factory, not 
 | SambaNova Cloud | Official rate-limit docs define a no-card Free Tier at 20 RPM, 20 RPD and 200,000 TPD per model. But the current official plans page says a payment method and credit purchase are required to run first requests. | OpenAI-compatible: `https://api.sambanova.ai/v1`. | **Unverified / do not wire yet.** Official signup and billing pages conflict; no account was created and no card will be added. |
 | Together AI | No free trial; minimum $5 credit purchase required before API keys/inference. | OpenAI-compatible. | **Blacklist.** Requires paid credits. |
 | NVIDIA NIM hosted APIs | New accounts may receive 5,000 trial credits; preview access is time-limited and evaluation-only. | NVIDIA API Catalog. | **Blacklist for this project.** Credit-based trial is not a permanent no-credit tier. |
-| Parallel Search Free (OpenClaw web search) | Official `@openclaw/parallel-plugin@2026.12.18`; anonymous MCP endpoint, no account, API key or billing. Shared free tier is rate-limited; after the limit, calls are throttled and nothing is billed. Returns ranked, LLM-optimized excerpts. | `https://mcp.parallel.ai/mcp`; OpenClaw provider `parallel-free` | **Primary explicit web search provider.** |
+| Parallel Search Free (OpenClaw web search) | Official `@openclaw/parallel-plugin@2026.12.18`; anonymous MCP endpoint, no account, API key or billing. Shared free tier is rate-limited; the provider requires no API key or billing account. It returns ranked, LLM-optimized excerpts. | OpenClaw provider `parallel-free` (its plugin uses the hosted Search MCP; generic MCP clients use `https://mcp.parallel.ai/mcp`) | **Primary explicit web search provider.** |
 | DuckDuckGo (OpenClaw web search) | Official `@openclaw/duckduckgo-plugin@2026.12.17`, no API key/account/billing. Scrapes DuckDuckGo HTML rather than an official API; bot challenges and markup changes can break it. | OpenClaw provider `duckduckgo` | **Installed as manual fallback** if Parallel free is rate-limited. |
 | Cerebras | $5 trial requires a verified payment method, expires after 30 days; no permanent free tier. | API available. | **Blacklist.** |
 | Hugging Face Inference Providers | Free users receive no monthly inference credits; API calls require purchased credits or a paid subscription. | OpenAI-compatible provider routing. | **Blacklist inference API.** Use public ZeroGPU Spaces instead. |
@@ -251,7 +251,7 @@ Sources:
 
 ### Parallel Search Free live documentation check
 
-- Official Parallel MCP docs state that anonymous `https://mcp.parallel.ai/mcp` requires no account, API key, or login. `web_search`, `web_fetch`, and `web_decisions` are free at lower rate limits. Once the anonymous limit is reached, additional calls are rate-limited and nothing is billed.
+- Official Parallel MCP docs state that the anonymous `https://mcp.parallel.ai/mcp` endpoint requires no account, API key, or login. The OpenClaw `parallel-free` provider uses Parallel's hosted Search MCP endpoint and must be selected explicitly. The free service is rate-limited; because no key or billing account is configured, this runtime cannot incur paid Parallel usage.
 - OpenClaw's official `@openclaw/parallel-plugin@2026.12.18` exposes `parallel-free` as a keyless search provider.
 - Runtime config now selects `parallel-free` explicitly and keeps DuckDuckGo installed as a manual fallback. No authenticated Parallel connection or API key is configured.
 - Queries and requested URLs are processed by Parallel's hosted service; avoid sending private content or secrets.
@@ -324,3 +324,10 @@ Sources:
 Sources:
 - https://github.com/rany2/edge-tts
 - https://github.com/trucuit/edge-tts-vietnamese
+
+
+### Parallel endpoint clarification
+
+- Generic MCP clients connect to `https://mcp.parallel.ai/mcp` (Streamable HTTP, no auth).
+- OpenClaw's `parallel-free` plugin provider uses the hosted Search MCP endpoint internally; the application only configures `tools.web.search.provider = "parallel-free"`. No direct MCP URL is required in the Gateway config.
+- The paid `parallel` provider is separate and requires `PARALLEL_API_KEY`; no such key is configured.
