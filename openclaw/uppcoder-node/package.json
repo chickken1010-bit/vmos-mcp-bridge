@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "openclaw": "2026.12.17",
-    "@openclaw/duckduckgo-plugin": "2026.12.17"
+    "@openclaw/duckduckgo-plugin": "2026.12.17",
+    "@openclaw/parallel-plugin": "2026.12.18"
   }
 }
