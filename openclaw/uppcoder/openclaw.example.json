@@ -30,7 +30,12 @@
     "enabled": true,
     "allow": [
       "google"
-    ]
+    ],
+    "entries": {
+      "google": {
+        "enabled": true
+      }
+    }
   },
   "tools": {
     "swarm": {
