@@ -29,17 +29,33 @@
   "plugins": {
     "enabled": true,
     "allow": [
-      "google"
+      "google",
+      "duckduckgo"
     ],
     "entries": {
       "google": {
         "enabled": true
+      },
+      "duckduckgo": {
+        "enabled": true
       }
+    },
+    "load": {
+      "paths": [
+        "./node_modules/@openclaw/duckduckgo-plugin"
+      ]
     }
   },
   "tools": {
     "swarm": {
       "enabled": false
+    },
+    "web": {
+      "search": {
+        "enabled": true,
+        "provider": "duckduckgo",
+        "maxResults": 5
+      }
     }
   },
   "cron": {
