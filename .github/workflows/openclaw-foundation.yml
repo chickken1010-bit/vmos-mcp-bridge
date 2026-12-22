@@ -105,7 +105,7 @@ jobs:
     steps:
       - name: Download a small open GGUF model
         run: |
-          curl -fL --retry 3 --retry-delay 2 "https://huggingface.co/tensorblock/Qwen_Qwen3-0.6B-GGUF/resolve/main/Qwen3-0.6B-Q4_K_M.gguf" -o /tmp/qwen3-0.6b-q4km.gguf
+          curl -fL --retry 3 --retry-delay 2 "https://huggingface.co/ggml-org/Qwen3-0.6B-GGUF/resolve/afe8ad3577aa22500b3cd1c880f153b3b0e1cae8/Qwen3-0.6B-Q4_0.gguf" -o /tmp/qwen3-0.6b-q4_0.gguf
           test "$(stat -c%s /tmp/qwen3-0.6b-q4km.gguf)" -gt 400000000
       - name: Start llama.cpp under a 1.2 GB / 1 CPU limit
         run: |
