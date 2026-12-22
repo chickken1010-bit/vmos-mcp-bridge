@@ -69,7 +69,14 @@ Important limitations:
 - Public Spaces can pause, change API schemas, hit queues, or disappear. Pin the Space ID/revision, discover `/gradio_api/info` and `/config`, and use the queue API with bounded polling.
 - Do not assume a public demo is a stable production API. Use only within the free quota; never buy over-quota GPU time.
 
-**Live video test passed:** the public Space `deeprat/LTX-Video-ZeroGPU-Optimized` accepted an anonymous 2-second, 256×256 text-to-video request through `/gradio_api/call/text_to_video` and returned a playable MP4 file URL. The output container was verified as `video/mp4`, 5,505 bytes, 256×256, 1.9 seconds, 57 frames. No token or paid credits were used. The public Space uses LTX Video 0.9.8 13B Distilled. The exact output URL is `https://deeprat-ltx-video-zerogpu-optimized.hf.space/gradio_api/file=/tmp/gradio/4f7d991cd5707094a66cdf104b4dde7e657a1aabffa97848f44c99624541070d/output_97800.mp4`.\n\nA reusable `generateFreeSpaceVideo()` adapter and tests were added to `free-media.mjs` / `free-media.test.mjs`. It uses a 256px default, 2-second default, strict input bounds, HTTPS-only Space host validation, and a bounded timeout. The main CI tests the adapter.\n\n### Local open-source pipeline
+**Live video test passed:** the public Space `deeprat/LTX-Video-ZeroGPU-Optimized` accepted an anonymous 2-second, 256×256 text-to-video request through `/gradio_api/call/text_to_video` and returned a playable MP4 file URL. The output container was verified as `video/mp4`, 5,505 bytes, 256×256, 1.9 seconds, 57 frames. No token or paid credits were used. The public Space uses LTX Video 0.9.8 13B Distilled. The exact output URL is `https://deeprat-ltx-video-zerogpu-optimized.hf.space/gradio_api/file=/tmp/gradio/4f7d991cd5707094a66cdf104b4dde7e657a1aabffa97848f44c99624541070d/output_97800.mp4`.\n\nA reusable `generateFreeSpaceVideo()` adapter and tests were added to `free-media.mjs` / `free-media.test.mjs`. It uses a 256px default, 2-second default, strict input bounds, HTTPS-only Space host validation, and a bounded timeout. The main CI tests the adapter.\n\n### Pollinations Classic image fallback
+
+- The legacy image-only endpoint `https://image.pollinations.ai/prompt/{prompt}` remains live and free without account, key or payment. The official current Quick Start says one image per 45 seconds per IP, max area 768×768, served by the Sana model.
+- Live request from this session returned HTTP 200 with `image/jpeg` and no authentication. This is now the image CLI's second provider if the Qwen ZeroGPU Space fails.
+- Do not confuse it with the retired `text.pollinations.ai` endpoint or the new `gen.pollinations.ai` API. New API generation requires an API key and a positive Quest or paid balance; it is not part of the free-only pipeline.
+- Adapter: `generatePollinationsClassicImage()` in `openclaw/uppcoder-node/free-media.mjs`; `saveFreeAsset()` permits only the exact `https://image.pollinations.ai` origin for this fallback.
+
+### Local open-source pipeline
 
 - ComfyUI: https://github.com/comfy-org/ComfyUI
 - LTX-Video official code: https://github.com/Lightricks/LTX-Video
@@ -255,3 +262,14 @@ Sources:
 
 - AI Horde's anonymous 512×512 request was accepted but queued for a long time (position 1,088, later 86); the job eventually disappeared and the status endpoint returned `RequestNotFound`. The larger 768×768 request required 12.28 kudos and was rejected; no kudos were purchased. **Blacklist for production use** due unpredictable queue and expired jobs.
 - A second LTX request at 512×512 with texture enhancement failed without a usable MP4. Only the 256×256, 1.9-second sample is confirmed. Treat the free public LTX Space as best-effort low-resolution draft generation, not reliable high-resolution production.
+
+
+## Pollinations no-key image fallback verification
+
+- Verified the Classic image route with an actual anonymous GET. It returned HTTP 200, `image/jpeg`, with no account/key; official docs state one image per 45 seconds per IP and max 768×768.
+- Added `generatePollinationsClassicImage()` and same-origin safe saving to the free media adapter. The CLI now tries Qwen ZeroGPU first, then Pollinations Classic once if Qwen fails. It never falls back to a paid API.
+- Pollinations' current `gen.pollinations.ai` API is not considered free without a key and positive Quest/paid balance. The legacy text endpoint is retired; no keyless LLM/TTS integration is claimed.
+Sources:
+- https://github.com/pollinations/pollinations/blob/main/gen.pollinations.ai/src/docs/quick-start.md
+- https://github.com/pollinations/pollinations/blob/main/enter.pollinations.ai/POLLEN_FAQ.md
+- https://github.com/pollinations/pollinations/blob/main/gen.pollinations.ai/src/docs/models.md
