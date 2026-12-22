@@ -117,8 +117,6 @@ test("runtime supports an OpenAI-compatible free-tier provider without exposing 
     OPENCLAW_GATEWAY_TOKEN: token,
     OPENCLAW_CONTROL_UI_ORIGIN: origin,
     OPENCLAW_STATE_DIR: stateDir,
-    OPENCLAW_MODEL_PROVIDER: "groq",
-    OPENCLAW_MODEL_ID: "openai/gpt-oss-120b",
     GROQ_API_KEY: "test-groq-key-not-real"
   }, dir);
   try {
