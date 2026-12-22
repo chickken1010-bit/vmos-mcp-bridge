@@ -240,4 +240,4 @@ Updated: 2026-12-23
   - Rendered a five-second vertical MP4.
   - Verified the MP4 container/codec/dimensions with ffprobe.
 - This is a genuinely free deterministic motion-graphics route, not a text-to-video AI model. It can create explainers, title cards, captions, transitions and animated infographics without generation credits.
-- Added an Actions artifact upload with 3-day retention for the synthetic demo. No private assets are included.
+- The workflow does not upload or publish the generated MP4; the ephemeral runner discards it after verification.
