@@ -1,0 +1,28 @@
+name: OpenClaw foundation checks
+
+on:
+  push:
+    branches: [openclaw-free-foundation]
+    paths:
+      - "openclaw/**"
+      - ".github/workflows/openclaw-foundation.yml"
+  pull_request:
+    paths:
+      - "openclaw/**"
+      - ".github/workflows/openclaw-foundation.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Validate sample job
+        run: node openclaw/validate-job.mjs openclaw/examples/sample-job.json
+      - name: Validate schema JSON
+        run: node -e "JSON.parse(require('node:fs').readFileSync('openclaw/content-job.schema.json','utf8'))"
