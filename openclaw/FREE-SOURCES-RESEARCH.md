@@ -43,7 +43,7 @@ Free provider model defaults are set in `openclaw/uppcoder-node/server.mjs`. Do 
 
 ## Free image and video generation
 
-### Best current lead: Hugging Face ZeroGPU Spaces
+### Best current lead: Hugging Face ZeroGPU Spaces\n\n**Live test passed:** the public Space `akhaliq/qwen-image-21-turbo-studio` accepted an anonymous Gradio request and returned a 2048×2048 image in 23.8 seconds, with no API key, no paid credits, and no HF token. API: `https://akhaliq-qwen-image-21-turbo-studio.hf.space/gradio_api/call/square_1_1`; POST `{\"data\":[prompt]}`, then GET `/gradio_api/call/square_1_1/{event_id}` and parse the SSE `event: complete` payload. The output file URL is temporary. Live test output was `https://akhaliq-qwen-image-21-turbo-studio.hf.space/gradio_api/file=/tmp/gradio/qwen_09580a3447083823.png`.\n\nA reusable Node adapter has been added at `openclaw/uppcoder-node/free-media.mjs`, with tests in `free-media.test.mjs`. It enforces HTTPS and `.hf.space` hosts, has a bounded 180-second default timeout, and returns the temporary image URL. The main CI now runs these tests.
 
 Official ZeroGPU docs state:
 - Existing public ZeroGPU Spaces can be used free by all users.
@@ -152,3 +152,15 @@ GitHub metadata and source manifests were checked, not just project marketing cl
 - Simafri official page confirms 0.5 vCPU, 512 MB RAM + 1 GB swap, 5 GB NVMe, root/Docker, requires an owned domain and attribution, waiting list. Not suitable for OpenClaw.
 - Getspace free landing page conflicts with its main VPS pricing page: the same 8 GB/4 vCPU tier is listed at €32/month and 32 GB/8 vCPU at €128/month, despite 0€ on the free landing page. Marked blacklist pending proof of a legitimate no-card entitlement.
 - VPSFree.io advertises 2 vCPU/2 GB/40 GB without card, but its page could not be independently opened and operator/terms could not be validated. Marked unverified, do not use yet.
+
+
+## Confirmed no-credit image generation integration
+
+- Live no-auth test passed against the Qwen Image 2.1 Turbo public Space on Hugging Face ZeroGPU.
+- The request returned a 2048×2048 image and reported 8 steps, CFG 1.0, KV cache on, 23.8 seconds.
+- No Hugging Face API token was needed. No Creative Claw credits or AI Horde kudos were spent.
+- Adapter added to the OpenClaw working branch:
+  - `openclaw/uppcoder-node/free-media.mjs`
+  - `openclaw/uppcoder-node/free-media.test.mjs`
+- The helper is deliberately limited to public HTTPS `.hf.space` hosts, handles Gradio's SSE completion format, uses a bounded timeout, and reports provider quota/errors. Its returned file URL is temporary and must be copied to persistent storage promptly by the caller.
+- The CI workflow now runs both server and free-media tests.
