@@ -81,7 +81,7 @@ These are free software/model workflows, not free cloud compute. They need local
 - MIT-licensed, no account, no per-video fee, no npm dependencies; creates motion graphics, explainers, animated charts, UI demos and MP4s.
 - It is not a text-to-video diffusion model. It is a strong no-credit editing/graphics engine to evaluate for the Content Factory.
 
-### Credit-based media services
+### Free TTS / narration candidates\n\n| Source | Verified facts | Decision |\n|---|---|---|\n| Kokoro-Vietnamese-Lite | Apache-2.0, 9.2 MB int8 ONNX, two built-in Vietnamese voices, browser ONNX Runtime Web, reported 0.075× real-time factor on one CPU thread. Needs a no-dependency TypeScript frontend and SEA-G2P dictionary. | **Best low-cost Vietnamese TTS candidate** for browser-side generation; no API credits, tiny model, but not yet integrated/tested in this app. |\n| ZeroTTS | MIT, 202M params, 1.05 GB model repo, CPU streaming at about 0.5× realtime and ~70 ms first audio, Vietnamese-first. | Good standalone CPU service on a separate machine; too heavy to cohost with the Gateway in 2 GB without measuring memory. |\n| VieNeu-TTS v3 Turbo public ZeroGPU Space | Live Gradio API accepted the anonymous request, but the synthesis job returned `event: error / data: null` twice (once at minimum and once with default-style settings). | **Exclude until the maintainer fixes the inference path.** Do not retry blindly. |\n| Kokoro TTS Zero | Public ZeroGPU Space exists, but its current demo is English-focused; the base Kokoro model has 8 language families, not Vietnamese. | Use for English only, not Vietnamese narration. |\n\nLocal model references:\n- Kokoro-Vietnamese-Lite: https://huggingface.co/loanhviet/Kokoro-Vietnamese-Lite\n- ZeroTTS: https://huggingface.co/zeroweight-ai/ZeroTTS\n- VieNeu-TTS v3 Turbo: https://huggingface.co/spaces/Tuananh20015/VieNeu-TTS-v3-Turbo\n- Kokoro TTS Zero: https://huggingface.co/spaces/remsky/Kokoro-TTS-Zero\n\n### Credit-based media services
 
 Creative Claw's account currently has 25 credits, but this project is not to spend them. The workspace's free first FLUX video has already been used; another 5-second FLUX 3.1 Fast render was quoted at 50 credits. Image, voice and music tools also charge credits. No generation was submitted. Video Box preview/editing time is free but the workspace has reached its 2-project limit; exports cost credits. Do not use paid media tools under this project's free-only rule.
 
@@ -174,3 +174,11 @@ GitHub metadata and source manifests were checked, not just project marketing cl
 - The MP4 URL is temporary and must be copied into persistent storage when used in production.
 - Reusable adapter: `generateFreeSpaceVideo()` in `openclaw/uppcoder-node/free-media.mjs`; automated tests cover parameter ordering, bounds, result parsing, and quota errors.
 - Other public spaces checked in the same sweep: LTX 2.3 Turbo and Wan 2.2 were paused (HTTP 503), so they are excluded from the active list for now.
+
+
+## TTS live verification (2026-12-23)
+
+- VieNeu-TTS v3 Turbo Space was reachable and exposed the expected Gradio API. Two anonymous synthesis jobs were accepted by the queue but both completed with `event: error / data: null`; no audio was returned. Blacklisted pending maintainer fix; no repeat retries.
+- Kokoro-Vietnamese-Lite is a stronger local candidate: Apache-2.0, 9.2 MB int8 ONNX, 2 voices, browser ONNX Runtime Web, reported RTF 0.075 on one CPU thread. It needs the matching no-dependency TypeScript frontend and SEA-G2P dictionary. Not yet integrated.
+- ZeroTTS is MIT and Vietnamese-first with 202M parameters, CPU streaming around 0.5× real-time and low first-audio latency. The 1.05 GB model repo is too heavy to add alongside the 2 GB OpenClaw host without measuring memory.
+- Kokoro TTS Zero public demo is English-focused, so not selected for Vietnamese voice-over.
