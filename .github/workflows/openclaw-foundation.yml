@@ -125,3 +125,23 @@ jobs:
           docker stats --no-stream --format '{{.MemUsage}}' qwen-local
           docker inspect qwen-local --format '{{.HostConfig.Memory}} {{.HostConfig.NanoCpus}}'
           docker rm -f qwen-local
+
+  edge-tts-vietnamese:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install FFmpeg and keyless Edge TTS client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          python -m pip install --disable-pip-version-check edge-tts==7.3.1
+      - name: Verify Vietnamese neural voice and synthesize one short sample
+        run: |
+          edge-tts --list-voices > /tmp/voices.txt
+          grep -q "vi-VN-HoaiMyNeural" /tmp/voices.txt
+          edge-tts --voice vi-VN-HoaiMyNeural --text "Xin chào! Đây là bản thử giọng đọc tiếng Việt miễn phí." --write-media /tmp/edge-tts-vietnamese.mp3
+          test -s /tmp/edge-tts-vietnamese.mp3
+          ffprobe -v error -show_entries format=duration:stream=codec_name,sample_rate,channels -of json /tmp/edge-tts-vietnamese.mp3
