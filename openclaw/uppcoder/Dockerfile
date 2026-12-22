@@ -11,5 +11,11 @@ ENV NODE_ENV=production \
 
 EXPOSE 18789
 
+# Install the official key-free DuckDuckGo search plugin into persistent OpenClaw extensions.
+USER root
+RUN mkdir -p /home/node/.openclaw/extensions/duckduckgo && chown -R node:node /home/node/.openclaw
+USER node
+RUN npm install --prefix /home/node/.openclaw/extensions/duckduckgo --no-audit --no-fund @openclaw/duckduckgo-plugin@2026.12.17
+
 # Keep the official image's node user and entrypoint; start only one Gateway.
 CMD ["node", "openclaw.mjs", "gateway", "--bind", "lan", "--port", "18789"]
