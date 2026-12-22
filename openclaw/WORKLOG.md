@@ -182,3 +182,12 @@ Updated: 2026-12-23
 - Added the official `@openclaw/duckduckgo-plugin@2026.12.17` dependency (zero dependencies) and configured `tools.web.search.provider = "duckduckgo"`.
 - Added plugin path, allowlist and enabled entry to runtime config; the Docker example installs the same pinned plugin. CI validates the exact DuckDuckGo route.
 - DuckDuckGo is free and keyless but experimental HTML scraping; if blocked, do not silently fall back to Gemini grounding.
+
+
+## Better anonymous search provider (2026-12-23)
+
+- Found Parallel MCP 2.0, which is a stronger no-key search route than DuckDuckGo HTML scraping: anonymous `https://mcp.parallel.ai/mcp`, no account/API key/login, free web_search/web_fetch/web_decisions with shared rate limits; over-limit requests are throttled and never billed.
+- Added official `@openclaw/parallel-plugin@2026.12.18` and configured `tools.web.search.provider = "parallel-free"`.
+- Kept official `@openclaw/duckduckgo-plugin@2026.12.17` installed as a manual free fallback if Parallel rate-limits.
+- Updated runtime allowlist, plugin load paths, Docker image and example config; updated tests and CI to verify both providers are discoverable.
+- No Parallel API key, OAuth login or paid account was configured. Queries/URLs are sent to Parallel's hosted service, so private content and secrets must not be included.
