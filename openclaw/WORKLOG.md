@@ -221,3 +221,11 @@ Updated: 2026-12-23
 - Added a CI job to run official llama.cpp server under a 1.2 GB memory / 1 CPU limit, with 2K context. This leaves roughly 800 MB of the Uppcoder 2 GB RAM budget for the OpenClaw Gateway.
 - The job sends a real OpenAI-compatible chat completion and verifies the output. It does not add a model or process to the live Uppcoder app.
 - If the test passes, this becomes an optional local no-key fallback for short/simple tasks; if it is too slow or memory-heavy, it stays out of production.
+
+
+## CI fixes: OpenClaw plugin compatibility and Qwen model URL
+
+- First CI run found the official Parallel plugin 2026.12.18 requires OpenClaw >=2026.12.18, while the runtime was pinned to 2026.12.17. Updated core to 2026.12.18 to match the plugin peer requirement; DuckDuckGo 2026.12.17 remains compatible.
+- First local-model download failed with 404 because the test URL pointed at a nonexistent third-party repository. Replaced it with the official `ggml-org/Qwen3-0.6B-GGUF` repository, exact Q4_0 filename and pinned immutable revision.
+- Verified file size 428,970,080 bytes and SHA-256 from Hugging Face metadata. CI now checks the file exceeds 400 MB before launching llama.cpp.
+- No production model process was installed or started in Uppcoder.
