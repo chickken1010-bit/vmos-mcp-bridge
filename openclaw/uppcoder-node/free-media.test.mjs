@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { generateFreeSpaceImage, DEFAULT_FREE_IMAGE_SPACE, generateFreeSpaceVideo, DEFAULT_FREE_VIDEO_SPACE } from "./free-media.mjs";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { generateFreeSpaceImage, DEFAULT_FREE_IMAGE_SPACE, generateFreeSpaceVideo, DEFAULT_FREE_VIDEO_SPACE, saveFreeAsset } from "./free-media.mjs";
 
 test("free Space helper submits a prompt and extracts the completed image URL", async () => {
   const calls = [];
@@ -74,4 +77,50 @@ test("free LTX Space helper reports provider quota errors", async () => {
     ? new Response(JSON.stringify({ event_id: "ltx-err" }), { status: 200 })
     : new Response(`event: error\ndata: ZeroGPU quota exhausted\n\n`, { status: 200 });
   await assert.rejects(generateFreeSpaceVideo({ prompt: "x", fetchImpl }), /ZeroGPU quota exhausted/);
+});
+
+
+test("saveFreeAsset stores an image from its exact Space origin with private permissions", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "free-media-save-"));
+  try {
+    const saved = await saveFreeAsset({
+      assetUrl: DEFAULT_FREE_IMAGE_SPACE + "/gradio_api/file=/tmp/test.png",
+      spaceUrl: DEFAULT_FREE_IMAGE_SPACE,
+      outputDir: dir,
+      mediaType: "image",
+      fetchImpl: async () => new Response(new Uint8Array([137, 80, 78, 71]), {
+        status: 200,
+        headers: { "content-type": "image/png", "content-length": "4" }
+      })
+    });
+    assert.equal(saved.contentType, "image/png");
+    assert.equal(saved.bytes, 4);
+    assert.ok(saved.filePath.startsWith(dir));
+    assert.equal(fs.statSync(saved.filePath).mode & 0o777, 0o600);
+    assert.deepEqual(fs.readFileSync(saved.filePath), Buffer.from([137, 80, 78, 71]));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("saveFreeAsset rejects cross-origin URLs and unexpected media types", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "free-media-reject-"));
+  try {
+    await assert.rejects(saveFreeAsset({
+      assetUrl: "https://evil.example/file.png",
+      spaceUrl: DEFAULT_FREE_IMAGE_SPACE,
+      outputDir: dir,
+      mediaType: "image",
+      fetchImpl: async () => { throw new Error("must not fetch"); }
+    }), /same HTTPS Hugging Face Space/);
+    await assert.rejects(saveFreeAsset({
+      assetUrl: DEFAULT_FREE_IMAGE_SPACE + "/file.png",
+      spaceUrl: DEFAULT_FREE_IMAGE_SPACE,
+      outputDir: dir,
+      mediaType: "image",
+      fetchImpl: async () => new Response("not an image", { status: 200, headers: { "content-type": "text/plain" } })
+    }), /Unexpected image content type/);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
