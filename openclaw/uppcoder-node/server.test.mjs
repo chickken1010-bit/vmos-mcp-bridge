@@ -88,6 +88,7 @@ setInterval(() => {}, 1000);
     assert.equal(config.gateway.publicOrigin, origin);
     assert.deepEqual(config.gateway.controlUi.allowedOrigins, [origin]);
     assert.equal(config.gateway.auth.mode, "token");
+    assert.equal(config.agents.defaults.model.primary, "google/gemini-3.8-flash");
     assert.equal(config.agents.defaults.maxConcurrent, 1);
     assert.equal(config.tools.swarm.enabled, false);
     assert.equal(config.plugins.enabled, true);
