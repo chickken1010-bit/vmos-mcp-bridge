@@ -1,0 +1,127 @@
+# Free infrastructure and AI provider research
+
+Checked: 2026-12-23. This is a practical shortlist for the Content Factory, not a promise of uptime. Free limits change; verify the live account quota before production use.
+
+## Rules
+
+- Never enable billing, auto-recharge, prepaid credits, or a paid plan.
+- Prefer providers that hard-stop at a free quota rather than providers that silently bill after a trial.
+- Keep API keys in host secrets only. Never commit keys, print them, or place them in generated config.
+- If a service requires a card, paid credits, subscription, or a trial that expires, do not wire it into automatic fallback.
+- A free quota is not unlimited capacity. Implement timeouts, bounded retries, rate-limit handling, and a clear exhausted-quota status.
+
+## LLM API candidates
+
+| Provider | Free allowance / conditions | Integration | Decision |
+|---|---|---|---|
+| Groq Free | GPT-OSS 120B/20B: published Free-plan limits include 30 RPM, 1,000 RPD, 8,000 TPM, 200,000 TPD. No paid tier is needed for the Free plan. Exact account limits can vary. | OpenAI-compatible: `https://api.groq.com/openai/v1` | **Keep as primary fallback.** |
+| Vaaya Free LLM | 200,000 tokens/day, 30 RPM, no card; one key per GitHub account aged 90+ days. Free models: DeepSeek V4.1 Flash, GPT-OSS 120B, Gemma 4 26B, GPT-OSS 20B. Free while provider sustains it; no uptime SLA. | OpenAI-compatible: `https://vaaya.ai/api/llm/v1`; default `deepseek/deepseek-v4.1-flash:free` | **Added to runtime provider chain.** Account-age eligibility remains unverified. |
+| OpenRouter free models | Free `:free` models do not require purchased credits; 20 RPM and 50 requests/day before any credit purchase. A purchase is not required and must not be made. | OpenAI-compatible: `https://openrouter.ai/api/v1`; default `openai/gpt-oss-120b:free` | **Added to runtime provider chain.** Low daily request cap. |
+| Google AI Studio / Gemini | Gemini API has free-tier models and project-specific quotas. Current capacity can be unreliable: official developer-forum replies note transient 503 capacity failures and recommend switching to another free model, capped retries, and checking status. | Native Google provider; current runtime supports Gemini. | Keep as optional primary, never sole dependency. |
+| Cloudflare Workers AI | Workers Free includes 10,000 Neurons/day, but some models require paid billing. Workers AI also has metered pricing above free allocation on Paid plans. | OpenAI-compatible endpoint, but needs Account ID and API token. | **Do not auto-wire.** Risk of metered billing if account is on Paid. |
+| Cerebras | $5 trial only after adding a verified payment method; expires after 30 days; no permanent free tier. | API available. | **Blacklist for this project.** |
+| Hugging Face Inference Providers | Free users receive no monthly inference credits; API calls require purchased credits or a paid subscription. | OpenAI-like provider routing. | **Blacklist inference API.** Use ZeroGPU Spaces instead. |
+
+### Runtime changes made
+
+The Uppcoder runtime now discovers configured free providers in this order:
+
+1. Gemini (when its key exists)
+2. Groq
+3. Vaaya
+4. OpenRouter
+
+It builds an OpenClaw fallback list from every configured provider and stores only environment-variable references in config. It does not create keys or turn on billing. The runtime tests include Vaaya + OpenRouter failover and verify that fake key strings never enter config.
+
+Environment secrets supported:
+- `GEMINI_API_KEY` or `GOOGLE_API_KEY`
+- `GROQ_API_KEY`
+- `VAAYA_API_KEY`
+- `OPENROUTER_API_KEY`
+
+Free provider model defaults are set in `openclaw/uppcoder-node/server.mjs`. Do not override model IDs with paid models.
+
+## Free image and video generation
+
+### Best current lead: Hugging Face ZeroGPU Spaces
+
+Official ZeroGPU docs state:
+- Existing public ZeroGPU Spaces can be used free by all users.
+- Unauthenticated quota: 2 GPU minutes.
+- Free-account quota: 5 GPU minutes per rolling 24 hours.
+- A free personal account in good standing (verified email and account older than 30 days) can host up to 2 ZeroGPU Spaces.
+- Gradio Spaces expose queue-based API endpoints, so an agent can call them programmatically.
+- Do not use PRO over-quota credits; the project must stop at the free quota.
+
+Potential public Spaces to evaluate:
+- FLUX.1 Schnell image generation: https://huggingface.co/spaces/black-forest-labs/FLUX.1-schnell
+- Qwen Image 2.1: https://huggingface.co/spaces/Qwen/Qwen-Image-2.1
+- Qwen Image 2.1 Turbo: https://huggingface.co/spaces/akhaliq/qwen-image-21-turbo-studio
+- LTX Video 0.9.8 ZeroGPU: https://huggingface.co/spaces/DeepRat/LTX-Video-ZeroGPU-Optimized
+- LTX 2.3 Turbo video + audio: https://huggingface.co/spaces/QuantizedHuman/LTX-2.3-turbo
+- Wan 2.2 video: https://huggingface.co/spaces/wingsjiang/wan22-video-generation
+
+Important limitations:
+- A specific FLUX.1 Schnell Space's agent instructions require an HF token and warn that anonymous ZeroGPU calls may be quota-blocked. A free HF token is not currently available in the host secrets, so this route is researched but not connected.
+- Public Spaces can pause, change API schemas, hit queues, or disappear. Pin the Space ID/revision, discover `/gradio_api/info` and `/config`, and use the queue API with bounded polling.
+- Do not assume a public demo is a stable production API. Use only within the free quota; never buy over-quota GPU time.
+
+### Local open-source pipeline
+
+- ComfyUI: https://github.com/comfy-org/ComfyUI
+- LTX-Video official code: https://github.com/Lightricks/LTX-Video
+- OpenVideo Studio (local ComfyUI distribution): https://github.com/melayyoub/openvideo-studio
+- Wan 2.2 free local workflow: https://github.com/RebelTortuga/comfyui-free-local-wan-video-quality
+
+These are free software/model workflows, not free cloud compute. They need local GPU/VRAM, disk, and electricity. Keep them as a fallback for a future machine with suitable hardware; do not attempt to run a large video model on the 2 GB Uppcoder container.
+
+### Free motion graphics (not generative video)
+
+- Givemotion: https://github.com/givemotion/givemotion
+- MIT-licensed, no account, no per-video fee, no npm dependencies; creates motion graphics, explainers, animated charts, UI demos and MP4s.
+- It is not a text-to-video diffusion model. It is a strong no-credit editing/graphics engine to evaluate for the Content Factory.
+
+### Credit-based media services
+
+Creative Claw's account currently has 25 credits, but this project is not to spend them. The workspace's free first FLUX video has already been used; another 5-second FLUX 3.1 Fast render was quoted at 50 credits. Image, voice and music tools also charge credits. No generation was submitted. Video Box preview/editing time is free but the workspace has reached its 2-project limit; exports cost credits. Do not use paid media tools under this project's free-only rule.
+
+## Free hosting and compute
+
+| Service | Published free allowance | Fit |
+|---|---|---|
+| Uppcoder Spark (existing app) | 2 GB RAM, 2 GB disk, 1 CPU, 10 GB transfer/month, one app + database, no card, no expiry; nightly backups. | **Keep as primary host.** Existing app already provisioned. |
+| GratisVPS | Advertises 2 vCPU, 2 GB RAM, 40 GB NVMe, 5 TB/month, one year free, no card. Eligibility/application and long-term reliability are not independently verified. | **Candidate only.** Investigate operator, abuse policy, and actual allocation before putting secrets there. |
+| Simafri Free VPS | Advertises 0.5 vCPU, 512 MB RAM, 5 GB NVMe, no card; free while account credit/availability conditions hold. | Too small for the agent runtime; possible tiny webhook only. |
+| Render Free | 750 instance hours/month; service sleeps after 15 minutes idle; local filesystem is ephemeral; free Postgres expires after 30 days. | **Blacklist for always-on agent/stateful runtime.** Good for disposable demos only. |
+| Deno Deploy Free | 1M requests/month, 20 GiB egress, 10 active CPU hours/month; scales to zero and has memory-time limits. | Suitable for stateless webhook/API edge, not a persistent agent process. |
+| Cloudflare Workers Free | 100,000 requests/day, 128 MB memory, 10 ms CPU/invocation. | Suitable for a small webhook/task ingress, not OpenClaw or a long-running worker. |
+| Oracle Cloud Always Free | Compute can be free for life, but most signups require phone and credit-card verification; capacity may be unavailable. | Do not rely on it under the no-card constraint. |
+
+## Agent runtime alternatives to OpenClaw
+
+GitHub metadata and source manifests were checked, not just project marketing claims.
+
+| Project | Evidence | Strength | Risk / status |
+|---|---|---|---|
+| RsClaw | https://github.com/rsclaw-ai/rsclaw · Apache-2.0/MIT · 209 stars, 29 forks · last push 2026-11-28 · Rust 1.91+ · many crates · README claims ~28 MB idle RAM and one-click OpenClaw migration. | Closest functional replacement: persistent memory, 15 providers, multiple channels, MCP, A2A, migration path. | **Best alternative to test next**, but complex workspace and 110 open issues; no build/deploy test yet. |
+| LightClaw | https://github.com/enzofrasca/lightclaw · 229 stars, 33 forks · Rust · single binary; README says ~15 MB total. | Very small and supports tools, memory, Telegram/Discord and OpenClaw-style skills. | Last push 2026-02-18; GitHub API did not report a license despite README MIT badge. Do not deploy until license and activity are clarified. |
+| RustedClaw | https://github.com/Nitin-100/rustedclaw · MIT · 14 stars, 3 forks · last push 2026-03-01. | Tiny binary and built-in local inference; could avoid API cost if the hardware can run a small model. | Low adoption and stale; benchmark claims not yet independently reproduced. |
+| Ryvos | https://github.com/Ryvos/ryvos · MIT · 9 stars, 1 fork · last push 2026-07-25. | Single Rust binary, native MCP, DAG workflows, security features, multiple providers. | Very small community and older last push; not preferred over RsClaw. |
+
+**Decision:** Keep OpenClaw for now because its actual Gateway and health checks pass in CI. If live Uppcoder deployment fails, test RsClaw as the first replacement in a separate branch and preserve the OpenClaw branch until the replacement passes end-to-end tests. Do not replace a working runtime solely because a smaller README number looks attractive.
+
+## Sources
+
+- Groq rate limits: https://console.groq.com/docs/rate-limits
+- OpenRouter free models and limits: https://openrouter.ai/collections/free-models
+- Vaaya free LLM API and conditions: https://vaaya.ai/free-llm-api
+- Cloudflare Workers limits: https://developers.cloudflare.com/workers/platform/limits/
+- Cloudflare Workers AI pricing: https://developers.cloudflare.com/workers-ai/platform/pricing/
+- Hugging Face ZeroGPU quota: https://huggingface.co/docs/hub/spaces-zerogpu
+- Hugging Face Spaces API: https://huggingface.co/docs/hub/spaces-api-endpoints
+- Hugging Face Inference Providers pricing: https://huggingface.co/docs/inference-providers/pricing
+- Render free services: https://render.com/docs/free
+- Deno Deploy pricing: https://deno.com/deploy/pricing
+- Oracle Always Free: https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm
+- Uppcoder Spark: https://portal.uppcoder.com/pricing
+- LTX-Video: https://github.com/Lightricks/LTX-Video
