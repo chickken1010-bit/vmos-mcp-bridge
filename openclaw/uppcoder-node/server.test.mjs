@@ -93,6 +93,7 @@ setInterval(() => {}, 1000);
     assert.equal(config.tools.swarm.enabled, false);
     assert.equal(config.plugins.enabled, true);
     assert.deepEqual(config.plugins.allow, ["google"]);
+    assert.equal(config.plugins.entries.google.enabled, true);
     assert.equal(config.cron.enabled, false);
     assert.equal(fs.statSync(configPath).mode & 0o777, 0o600);
   } finally {
