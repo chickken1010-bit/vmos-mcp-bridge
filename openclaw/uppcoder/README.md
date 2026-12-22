@@ -22,7 +22,7 @@ The repository includes a ready-to-run app under `openclaw/uppcoder-node/`. It u
 
 1. In Uppcoder, confirm the Spark plan is active. Do not buy extras or add paid compute.
 2. Create **Stacks → Create → Blank stack** and choose the bare **Node.js** runtime. Do not add PostgreSQL or another database; OpenClaw does not need one for this single-Gateway setup.
-3. Connect the app to repository `chickken1010-bit/vmos-mcp-bridge`, branch `openclaw-free-foundation`, with the app/root directory set to `openclaw/uppcoder-node` if the stack UI offers a root-directory setting. If it does not, use the terminal to enter that folder and configure the app's own start process as `npm start`; do not alter the repository root or legacy VMOS app.
+3. Connect the app to repository `chickken1010-bit/vmos-mcp-bridge`, branch `openclaw-free-foundation`, and leave the app root at the repository root. The root `startup-app.sh` hook enters `openclaw/uppcoder-node` itself; do not set the root directory to the nested folder, or the hook will no longer be at the expected location.
 4. Ensure the runtime is Node `26.15.1` or newer. The `.nvmrc` and `engines` fields pin the intended runtime.
 5. Configure the build/install step as `npm install` and the process/start command as `npm start`. The app listens on the platform-provided `PORT`.
 6. Add `OPENCLAW_GATEWAY_TOKEN` as a provider secret with a cryptographically random value of at least 32 characters. Never commit it, place it in a file, or paste it into GitHub.
@@ -100,7 +100,7 @@ The assistant cannot mint a provider key from a public repository. A key must be
 - [ ] Spark plan confirmed in account; no paid extras.
 - [ ] Native Node stack created from this repository and branch.
 - [ ] Node 26.15.1+ runtime verified.
-- [ ] `npm install` and `npm start` configured.
+- [ ] Root startup hook detected and nested OpenClaw runtime started.
 - [ ] Gateway token stored as provider secret.
 - [ ] Exact HTTPS origin configured before first start.
 - [ ] State persistence across restart verified.
