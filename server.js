@@ -8,6 +8,7 @@ const PORT = Number(process.env.PORT || 8080);
 const AK = process.env.VMOS_AK;
 const SK = process.env.VMOS_SK;
 const BRIDGE_TOKEN = process.env.BRIDGE_TOKEN;
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY;
 const BASE = "https://api.vmoscloud.com";
 
 const routes = {
@@ -58,7 +59,41 @@ async function callVmos(operation, payload = {}) {
   if (data?.code && Number(data.code) !== 200) throw new Error("VMOS error " + data.code + ": " + (data.msg || text.slice(0, 800)));
   return data;
 }
-function createMcpServer() {
+
+async function askGemini(task, imageBytes, mimeType, history = []) {
+  if (!GEMINI_API_KEY) throw new Error("GEMINI_API_KEY is not configured");
+  const prompt = [
+    "You are controlling an Android cloud phone. Inspect the screenshot and decide exactly one next action.",
+    "Return ONLY valid JSON: {done:boolean, message:string, action:null|{type:'tap',x:number,y:number}|{type:'swipe',startX:number,startY:number,endX:number,endY:number,durationMs?:number}|{type:'text',text:string}}.",
+    "Coordinates are pixels in the supplied screenshot. If the goal is complete, set done=true and action=null.",
+    "Do not perform purchases, payments, account deletion, sending messages, or other irreversible/external actions without explicit user confirmation. If such action is needed, set done=true and explain.",
+    "User goal: " + task,
+    "Recent actions: " + JSON.stringify(history.slice(-6))
+  ].join("\\n");
+  const response = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=" + encodeURIComponent(GEMINI_API_KEY), {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ contents: [{ role: "user", parts: [
+      { text: prompt },
+      { inline_data: { mime_type: mimeType, data: imageBytes.toString("base64") } }
+    ] }], generationConfig: { responseMimeType: "application/json", temperature: 0.2 } })
+  });
+  const raw = await response.text();
+  if (!response.ok) throw new Error("Gemini API HTTP " + response.status + ": " + raw.slice(0, 700));
+  const result = JSON.parse(raw);
+  const textPart = result.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("") || "";
+  return JSON.parse(textPart.replace(/^\`\`\`json\\s*/i, "").replace(/\`\`\`$/, "").trim());
+}
+async function captureImage(padCode) {
+  const data = await callVmos("screenshot", { padCodes: [padCode], rotation: 0, broadcast: false, definition: 70 });
+  const item = Array.isArray(data.data) ? data.data[0] : data.data;
+  const imageUrl = item?.accessUrl || item?.screenshotLink;
+  if (!imageUrl) throw new Error("VMOS screenshot response did not include an image URL");
+  const r = await fetch(imageUrl);
+  if (!r.ok) throw new Error("Screenshot download failed: HTTP " + r.status);
+  return { bytes: Buffer.from(await r.arrayBuffer()), mime: r.headers.get("content-type") || "image/jpeg" };
+}
+\nfunction createMcpServer() {
   const mcp = new McpServer({ name: "vmos-cloud-phone", version: "1.0.0" });
   mcp.tool("vmos_list_devices", "List cloud phones available to the configured VMOS account.", {}, async () => {
     const data = await callVmos("devices", {});
@@ -127,7 +162,40 @@ async function shot(){try{const j=await api('screenshot',{padCodes:[$('device').
 async function sendCmd(){try{const body=JSON.parse($('payload').value);$('out').textContent=JSON.stringify(await api($('op').value,body),null,2)}catch(e){$('out').textContent=e.message}}
 </script></html>`);
     }
-    if (req.method === "GET" && url.pathname === "/health") {
+
+    if (req.method === "POST" && url.pathname === "/agent/run") {
+      if (!BRIDGE_TOKEN || !AK || !SK || !GEMINI_API_KEY) return send(res, 503, { error: "Bridge or Gemini secrets are not configured" });
+      const supplied = (req.headers.authorization || "").replace(/^Bearer /, "");
+      const a = Buffer.from(supplied), b = Buffer.from(BRIDGE_TOKEN);
+      if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return send(res, 401, { error: "Unauthorized" });
+      const raw = await readBody(req);
+      let input;
+      try { input = JSON.parse(raw); } catch { return send(res, 400, { error: "Body must be valid JSON" }); }
+      const task = String(input.task || "").trim();
+      const padCode = String(input.padCode || "").trim();
+      const maxSteps = Math.min(8, Math.max(1, Number(input.maxSteps || 5)));
+      if (!task || !padCode) return send(res, 400, { error: "task and padCode are required" });
+      const history = [];
+      for (let step = 0; step < maxSteps; step++) {
+        const shot = await captureImage(padCode);
+        const decision = await askGemini(task, shot.bytes, shot.mime, history);
+        history.push({ step: step + 1, message: decision.message, action: decision.action || null });
+        if (decision.done || !decision.action) return send(res, 200, { ok: true, done: true, steps: history, message: decision.message, screenshotMime: shot.mime, screenshotBase64: shot.bytes.toString("base64") });
+        const act = decision.action;
+        if (act.type === "tap") {
+          await callVmos("click", { padCode, x: Number(act.x), y: Number(act.y) });
+        } else if (act.type === "swipe") {
+          await callVmos("swipe", { padCode, startX: Number(act.startX), startY: Number(act.startY), endX: Number(act.endX), endY: Number(act.endY), duration: Number(act.durationMs || 500) });
+        } else if (act.type === "text") {
+          await callVmos("inputText", { padCode, text: String(act.text || "") });
+        } else {
+          throw new Error("Gemini returned unsupported action type");
+        }
+      }
+      const finalShot = await captureImage(padCode);
+      return send(res, 200, { ok: true, done: false, steps: history, message: "Reached maxSteps; run again if needed.", screenshotMime: finalShot.mime, screenshotBase64: finalShot.bytes.toString("base64") });
+    }
+\n    if (req.method === "GET" && url.pathname === "/health") {
       return send(res, 200, { ok: true, service: "vmos-mcp-bridge", mcp: "/mcp" });
     }
     if (url.pathname === "/mcp" && req.method === "POST") {
