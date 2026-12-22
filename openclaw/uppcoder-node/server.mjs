@@ -122,6 +122,12 @@ function applyModelConfig(config) {
       delete config.models.providers[provider];
     }
   }
+  config.skills ??= {};
+  config.skills.load ??= {};
+  const extraDirs = Array.isArray(config.skills.load.extraDirs) ? config.skills.load.extraDirs : [];
+  const projectSkillsDir = path.resolve(runtimeDir, "..", "skills");
+  if (!extraDirs.includes(projectSkillsDir)) extraDirs.push(projectSkillsDir);
+  config.skills.load.extraDirs = extraDirs;
   return config;
 }
 
