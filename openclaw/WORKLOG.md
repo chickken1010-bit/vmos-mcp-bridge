@@ -120,3 +120,13 @@ Updated: 2026-12-23
 - Evaluated ZeroTTS: MIT, Vietnamese-first, 202M parameters, CPU streaming at roughly 0.5× real-time with ~70ms first audio, but model repo is 1.05GB; do not cohost with OpenClaw on 2GB without measuring memory.
 - Kokoro TTS Zero Space is English-focused, not selected for Vietnamese.
 - No audio credits or payments used.
+
+
+## Additional free hosting sweep (2026-12-23)
+
+- Corrected VPSFree.io: actual free plan is 192 MB LXC for 10 days with sponsor renewal, not the 2 GB KVM demo node. Blacklisted for OpenClaw.
+- Wispbyte verified: 512 MB RAM / 1 GB disk, no card, always-on with login every 14 days. Candidate only for a small bot/sidecar.
+- Deplexo verified: 128 MB RAM / 250 MB disk, no card and no sleep, but too small for this agent.
+- KmerHosting verified: 256 MB / 1 vCPU / 3 GB traffic, but requires three social posts and monthly renewals. Blacklisted.
+- GratisVPS remains the only verified no-card 2 GB KVM free VPS from this sweep; 1-year limit and automatic data deletion at expiry.
+- No VPS accounts were created and no paid resources were activated.
