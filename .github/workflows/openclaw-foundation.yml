@@ -32,6 +32,20 @@ jobs:
           npm install --no-audit --no-fund
           ./node_modules/.bin/openclaw --version
           ./node_modules/.bin/openclaw gateway --help
+      - name: Boot the real Gateway and check its health endpoint
+        working-directory: openclaw/uppcoder-node
+        run: |
+          tmp=$(mktemp -d)
+          PORT=18789 OPENCLAW_GATEWAY_TOKEN=ci-only-token-0123456789-abcdefghijklmnopqrstuvwxyz OPENCLAW_CONTROL_UI_ORIGIN=https://openclaw-ci.example OPENCLAW_STATE_DIR="$tmp/state" npm start >"$tmp/runtime.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; cat "$tmp/runtime.log"; rm -rf "$tmp"' EXIT
+          for attempt in $(seq 1 45); do
+            if curl --fail --silent http://127.0.0.1:18789/healthz >/dev/null; then exit 0; fi
+            if ! kill -0 "$pid" 2>/dev/null; then break; fi
+            sleep 2
+          done
+          echo "Gateway failed to become healthy within 90 seconds."
+          exit 1
       - name: Test Uppcoder Node runtime safeguards
         run: node --test openclaw/uppcoder-node/server.test.mjs
       - name: Validate all JSON configs
