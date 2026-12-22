@@ -51,7 +51,7 @@ jobs:
       - name: Boot and validate the Groq-compatible fallback through Uppcoder's startup hook
         run: |
           tmp=$(mktemp -d)
-          APP_DIR="$GITHUB_WORKSPACE" APP_PORT=18790 OPENCLAW_GATEWAY_TOKEN=ci-only-token-0123456789-abcdefghijklmnopqrstuvwxyz OPENCLAW_CONTROL_UI_ORIGIN=https://openclaw-groq-ci.example OPENCLAW_STATE_DIR="$tmp/state" OPENCLAW_MODEL_PROVIDER=groq OPENCLAW_MODEL_ID=openai/gpt-oss-120b GROQ_API_KEY=ci-placeholder-not-a-real-key bash ./startup-app.sh >"$tmp/runtime.log" 2>&1 &
+          APP_DIR="$GITHUB_WORKSPACE" APP_PORT=18790 UPPCODER_FORCE_NODE_BOOTSTRAP=1 OPENCLAW_GATEWAY_TOKEN=ci-only-token-0123456789-abcdefghijklmnopqrstuvwxyz OPENCLAW_CONTROL_UI_ORIGIN=https://openclaw-groq-ci.example OPENCLAW_STATE_DIR="$tmp/state" OPENCLAW_MODEL_PROVIDER=groq OPENCLAW_MODEL_ID=openai/gpt-oss-120b GROQ_API_KEY=ci-placeholder-not-a-real-key bash ./startup-app.sh >"$tmp/runtime.log" 2>&1 &
           pid=$!
           trap 'kill "$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true; cat "$tmp/runtime.log"; rm -rf "$tmp"' EXIT
           for attempt in $(seq 1 45); do
