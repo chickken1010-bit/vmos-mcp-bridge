@@ -97,6 +97,7 @@ setInterval(() => {}, 1000);
     assert.deepEqual(config.plugins.allow, ["google"]);
     assert.equal(config.plugins.entries.google.enabled, true);
     assert.equal(config.cron.enabled, false);
+    assert.deepEqual(config.skills.load.extraDirs, [path.resolve(here, "..", "skills")]);
     assert.equal(fs.statSync(configPath).mode & 0o777, 0o600);
   } finally {
     child.kill("SIGTERM");
