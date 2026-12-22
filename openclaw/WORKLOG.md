@@ -75,3 +75,15 @@ Updated: 2026-12-23
 - GitHub Actions run: `51157391761`, started 2026-12-22 20:07 UTC. Gateway health step was still running at last poll; final result not yet confirmed.
 - Research document commit: `22cc3b56ee1734dafb39901f4a4c84c6c9c1876e`.
 - The exact latest branch state must be re-tested after the documentation commit.
+
+
+## Follow-up verification and additional candidates (2026-12-23)
+
+- Official Vaaya documentation was scraped live. It confirms `https://vaaya.ai/api/llm/v1`, alias `vaaya/free`, 200,000 tokens/day, 30 RPM, no card, and a GitHub account-age eligibility condition (90 days). The runtime uses the explicit DeepSeek V4.1 Flash free model by default.
+- Official Groq documentation was checked live and corrected in the research file: GPT-OSS 120B Free = 10 RPM, 100 RPD, 8K TPM, 200K TPD.
+- OpenRouter free catalog was checked live. The runtime was updated to use the dynamic `openrouter/free` router instead of a pinned GPT-OSS model. This makes model availability less brittle.
+- Hugging Face official docs confirm public Gradio Spaces are API endpoints and publish an OpenAPI schema per Space.
+- Tested anonymous AI Horde live API. A 768x768 request was rejected because it required 12.28 kudos; no kudos were bought. A 512x512 request was accepted anonymously and queued with zero spend. At the last check it remained queued at position 1088 with ~19.5 minutes estimated wait and 3 eligible workers. This is the first actual no-credit image API test; queue performance is unsuitable for synchronous production.
+- Created a separate `givemotion-eval` branch (does not touch main or the OpenClaw working branch) with a deterministic vertical video composition and GitHub Actions workflow to install Givemotion 0.1.9, check it, render a 5-second MP4, and verify the file with ffprobe. The workflow file is active but the GitHub App push did not create a run yet; execution remains unverified.
+- Givemotion is MIT-licensed, Node >=20, no runtime npm dependencies in its package manifest (only TypeScript dev dependencies). It is a deterministic HTML/CSS/JS-to-video engine, not a diffusion text-to-video generator. This is a promising zero-credit motion-graphics engine for explainers and shorts.
+- No Creative Claw credits were spent and no public content was published.
