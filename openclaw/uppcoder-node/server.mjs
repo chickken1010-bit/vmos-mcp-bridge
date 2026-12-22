@@ -7,13 +7,22 @@ const portValue = process.env.PORT ?? process.env.OPENCLAW_GATEWAY_PORT ?? "1878
 const port = Number(portValue);
 const token = process.env.OPENCLAW_GATEWAY_TOKEN;
 const origin = process.env.OPENCLAW_CONTROL_UI_ORIGIN;
-const modelProvider = process.env.OPENCLAW_MODEL_PROVIDER || "google";
-const modelId = process.env.OPENCLAW_MODEL_ID || "gemini-3.8-flash";
+const googleKeyAvailable = Boolean(process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY);
+const groqKeyAvailable = Boolean(process.env.GROQ_API_KEY);
+const modelProvider = process.env.OPENCLAW_MODEL_PROVIDER || (googleKeyAvailable ? "google" : groqKeyAvailable ? "groq" : "google");
+const modelId = process.env.OPENCLAW_MODEL_ID ||
+  ({ google: "gemini-3.8-flash", groq: "openai/gpt-oss-120b", openrouter: "openrouter/free" }[modelProvider] || "gemini-3.8-flash");
 const modelApiKeyEnv = process.env.OPENCLAW_MODEL_API_KEY_ENV ||
   ({ groq: "GROQ_API_KEY", openrouter: "OPENROUTER_API_KEY" }[modelProvider] ||
     `${modelProvider.toUpperCase().replace(/[^A-Z0-9_]/g, "_")}_API_KEY`);
 const modelBaseUrl = process.env.OPENCLAW_MODEL_BASE_URL ||
   ({ groq: "https://api.groq.com/openai/v1", openrouter: "https://openrouter.ai/api/v1" }[modelProvider]);
+const fallbackModel = modelProvider === "google"
+  ? (groqKeyAvailable ? "groq/openai/gpt-oss-120b" : null)
+  : (modelProvider !== "groq" && groqKeyAvailable
+      ? "groq/openai/gpt-oss-120b"
+      : googleKeyAvailable ? "google/gemini-3.8-flash" : null);
+const googleEnabled = modelProvider === "google" || fallbackModel?.startsWith("google/");
 
 if (!/^[a-z][a-z0-9_-]{0,63}$/i.test(modelProvider) || !/^[A-Za-z0-9_]{1,80}$/.test(modelApiKeyEnv)) {
   console.error("OPENCLAW_MODEL_PROVIDER or OPENCLAW_MODEL_API_KEY_ENV is invalid.");
@@ -56,24 +65,40 @@ if (parsedOrigin.protocol !== "https:" || parsedOrigin.origin !== origin || pars
   process.exit(1);
 }
 
+function addOpenAIProvider(config, provider, id, baseUrl, apiKeyEnv) {
+  config.models ??= {};
+  config.models.mode = config.models.mode || "merge";
+  config.models.providers ??= {};
+  config.models.providers[provider] = {
+    ...(config.models.providers[provider] || {}),
+    baseUrl,
+    apiKey: "${" + apiKeyEnv + "}",
+    api: "openai-completions",
+    models: [{ id, name: `${provider} ${id}`, input: ["text"], reasoning: false, contextWindow: 131072, maxTokens: 8192 }]
+  };
+}
+
 function applyModelConfig(config) {
   config.agents ??= {};
   config.agents.defaults ??= {};
-  config.agents.defaults.model = { ...(config.agents.defaults.model || {}), primary: `${modelProvider}/${modelId}` };
-  config.plugins = modelProvider === "google"
-    ? { ...(config.plugins || {}), enabled: true, allow: ["google"], entries: { ...(config.plugins?.entries || {}), google: { ...(config.plugins?.entries?.google || {}), enabled: true } } }
-    : { ...(config.plugins || {}), enabled: true, allow: [] };
+  config.agents.defaults.model = {
+    ...(config.agents.defaults.model || {}),
+    primary: `${modelProvider}/${modelId}`,
+    fallbacks: fallbackModel ? [fallbackModel] : []
+  };
+  config.plugins = {
+    ...(config.plugins || {}),
+    enabled: true,
+    allow: googleEnabled ? ["google"] : [],
+    entries: googleEnabled
+      ? { ...(config.plugins?.entries || {}), google: { ...(config.plugins?.entries?.google || {}), enabled: true } }
+      : (config.plugins?.entries || {})
+  };
   if (modelProvider !== "google") {
-    config.models ??= {};
-    config.models.mode = config.models.mode || "merge";
-    config.models.providers ??= {};
-    config.models.providers[modelProvider] = {
-      ...(config.models.providers[modelProvider] || {}),
-      baseUrl: modelBaseUrl,
-      apiKey: "${" + modelApiKeyEnv + "}",
-      api: "openai-completions",
-      models: [{ id: modelId, name: `${modelProvider} ${modelId}`, input: ["text"], reasoning: false, contextWindow: 131072, maxTokens: 8192 }]
-    };
+    addOpenAIProvider(config, modelProvider, modelId, modelBaseUrl, modelApiKeyEnv);
+  }
+  if (fallbackModel?.startsWith("groq/") && modelProvider !== "groq") {
+    addOpenAIProvider(config, "groq", "openai/gpt-oss-120b", "https://api.groq.com/openai/v1", "GROQ_API_KEY");
   }
   return config;
 }
