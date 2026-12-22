@@ -24,5 +24,8 @@ jobs:
           node-version: "22"
       - name: Validate sample job
         run: node openclaw/validate-job.mjs openclaw/examples/sample-job.json
-      - name: Validate schema JSON
-        run: node -e "JSON.parse(require('node:fs').readFileSync('openclaw/content-job.schema.json','utf8'))"
+      - name: Validate all JSON configs
+        run: |
+          node -e "for (const f of ['openclaw/content-job.schema.json','openclaw/uppcoder/openclaw.example.json']) JSON.parse(require('node:fs').readFileSync(f,'utf8'))"
+      - name: Check Uppcoder deployment files
+        run: test -s openclaw/uppcoder/Dockerfile && grep -q 'ghcr.io/openclaw/openclaw' openclaw/uppcoder/Dockerfile && grep -q 'gateway' openclaw/uppcoder/Dockerfile
