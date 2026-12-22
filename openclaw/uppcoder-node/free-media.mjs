@@ -72,3 +72,74 @@ export async function generateFreeSpaceImage({
 }
 
 export { DEFAULT_SPACE as DEFAULT_FREE_IMAGE_SPACE };
+
+
+const DEFAULT_LTX_SPACE = "https://deeprat-ltx-video-zerogpu-optimized.hf.space";
+
+/**
+ * Generate a short text-to-video clip through a public LTX Video ZeroGPU Space.
+ * The endpoint is a public Gradio queue; the returned MP4 URL is temporary.
+ */
+export async function generateFreeSpaceVideo({
+  prompt,
+  negativePrompt = "worst quality, inconsistent motion, blurry, jittery, distorted",
+  spaceUrl = DEFAULT_LTX_SPACE,
+  width = 256,
+  height = 256,
+  durationSeconds = 2,
+  frames = 9,
+  seed = 42,
+  randomizeSeed = true,
+  guidanceScale = 1,
+  improveTexture = false,
+  slowMotion = false,
+  timeoutMs = 240_000,
+  fetchImpl = fetch
+}) {
+  if (typeof prompt !== "string" || !prompt.trim()) throw new Error("A non-empty video prompt is required.");
+  if (![width, height].every((n) => Number.isInteger(n) && n >= 256 && n <= 1280)) throw new Error("Video dimensions must be integers from 256 to 1280.");
+  if (typeof durationSeconds !== "number" || durationSeconds < 0.3 || durationSeconds > 8.5) throw new Error("Video duration must be between 0.3 and 8.5 seconds.");
+  if (!Number.isInteger(frames) || frames < 9 || frames > 257) throw new Error("Video frame count must be from 9 to 257.");
+  if (typeof guidanceScale !== "number" || guidanceScale < 1 || guidanceScale > 10) throw new Error("Guidance scale must be between 1 and 10.");
+  if (!Number.isInteger(timeoutMs) || timeoutMs < 5_000 || timeoutMs > 300_000) throw new Error("timeoutMs must be between 5000 and 300000.");
+  const base = checkedSpaceUrl(spaceUrl);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(new Error("Video Space timeout")), timeoutMs);
+  try {
+    const data = [
+      prompt.trim(), negativePrompt, "", "", height, width, "text-to-video",
+      durationSeconds, frames, seed, Boolean(randomizeSeed), guidanceScale,
+      Boolean(improveTexture), Boolean(slowMotion)
+    ];
+    const submit = await fetchImpl(`${base}/gradio_api/call/text_to_video`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ data }),
+      signal: controller.signal
+    });
+    if (!submit.ok) throw new Error(`Video Space submit failed: HTTP ${submit.status} ${(await submit.text()).slice(0, 300)}`);
+    const { event_id: eventId } = await submit.json();
+    if (typeof eventId !== "string" || !eventId) throw new Error("Video Space returned no event_id.");
+    const response = await fetchImpl(`${base}/gradio_api/call/text_to_video/${encodeURIComponent(eventId)}`, {
+      method: "GET",
+      headers: { accept: "text/event-stream" },
+      signal: controller.signal
+    });
+    if (!response.ok) throw new Error(`Video Space result failed: HTTP ${response.status} ${(await response.text()).slice(0, 300)}`);
+    const result = parseCompletedEvent(await response.text());
+    if (!Array.isArray(result)) throw new Error("Video Space returned no completed output array.");
+    const video = result.find((item) => item && typeof item === "object" && item.video && typeof item.video.url === "string");
+    if (!video) throw new Error("Video Space completed without a downloadable MP4 URL.");
+    return {
+      provider: "huggingface-zerogpu-ltx-space",
+      spaceUrl: base,
+      eventId,
+      videoUrl: video.video.url,
+      metadata: result.filter((item) => typeof item === "string" || typeof item === "number")
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export { DEFAULT_LTX_SPACE as DEFAULT_FREE_VIDEO_SPACE };
