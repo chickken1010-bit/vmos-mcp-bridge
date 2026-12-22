@@ -18,7 +18,7 @@ Checked: 2026-12-23. This is a practical shortlist for the Content Factory, not 
 | Vaaya Free LLM | 200,000 tokens/day, 30 RPM, no card; one key per GitHub account aged 90+ days. Free models: DeepSeek V4.1 Flash, GPT-OSS 120B, Gemma 4 26B, GPT-OSS 20B. Free while provider sustains it; no uptime SLA. | OpenAI-compatible: `https://vaaya.ai/api/llm/v1`; default `vaaya/free` (or explicit `deepseek/deepseek-v4.1-flash:free`) | **Added to runtime provider chain.** Account-age eligibility remains unverified. |
 | OpenRouter free models | Free `:free` models do not require purchased credits; 20 RPM and 50 requests/day before any credit purchase. A purchase is not required and must not be made. | OpenAI-compatible: `https://openrouter.ai/api/v1`; default `openai/gpt-oss-120b:free` | **Added to runtime provider chain.** Low daily request cap. |
 | Google AI Studio / Gemini | Free tier exists for some projects, but Google confirms eligibility is evaluated by account/project and not all new projects qualify. Gemini 3.8 Flash free limits reported by Google include low request caps (e.g. 5 RPM / 20 RPD in some projects), and transient 503/timeouts occur. Gemini 3+ Google Search grounding is not free on the Free API tier. | **Conditional fallback only.** Use ordinary generation without Search grounding; fall back to Groq/Vaaya/OpenRouter if 403/429/503. | Keep as optional primary, never sole dependency. |
-| Cloudflare Workers AI | Workers Free includes 10,000 Neurons/day, but some models require paid billing. Workers AI also has metered pricing above free allocation on Paid plans. | OpenAI-compatible endpoint, but needs Account ID and API token. |\n| DuckDuckGo (OpenClaw web search) | Official `@openclaw/duckduckgo-plugin@2026.12.17`, no API key or account, no billing. It scrapes DuckDuckGo's HTML pages rather than an official API; bot challenges and HTML changes can break it. | **Added as explicit web search provider.** Avoids Gemini 3 Google Search grounding charges. | **Do not auto-wire.** Risk of metered billing if account is on Paid. |
+| Cloudflare Workers AI | Workers Free includes 10,000 Neurons/day, but some models require paid billing. Workers AI also has metered pricing above free allocation on Paid plans. | OpenAI-compatible endpoint, but needs Account ID and API token. |\n| Parallel Search Free (OpenClaw web search) | Official `@openclaw/parallel-plugin@2026.12.18`; anonymous MCP endpoint, no account, API key, or billing. Shared free tier is rate-limited; when exceeded, requests are throttled and nothing is billed. Returns ranked, LLM-optimized excerpts. | **Primary explicit web search provider.** Better fit than scraping HTML; no paid credentials configured. |\n| DuckDuckGo (OpenClaw web search) | Official `@openclaw/duckduckgo-plugin@2026.12.17`, no API key or account, no billing. It scrapes DuckDuckGo's HTML pages rather than an official API; bot challenges and HTML changes can break it. | **Installed as fallback.** Switch manually if Parallel free is rate-limited; do not auto-switch to a paid provider. | **Do not auto-wire.** Risk of metered billing if account is on Paid. |
 | Cerebras | $5 trial only after adding a verified payment method; expires after 30 days; no permanent free tier. | API available. | **Blacklist for this project.** |
 | Hugging Face Inference Providers | Free users receive no monthly inference credits; API calls require purchased credits or a paid subscription. | OpenAI-like provider routing. | **Blacklist inference API.** Use ZeroGPU Spaces instead. |
 
@@ -225,8 +225,9 @@ Sources:
 ## Search grounding / no-billing safeguard
 
 - OpenClaw's Google plugin also exposes Gemini Google Search grounding. Google's current developer guidance says Gemini 3+ grounding through the Gemini API is not available on the Free tier; API-key grounding can incur per-query charges. Merely having a free Gemini model key does not make grounding free.
-- The runtime now pins `tools.web.search.provider = "duckduckgo"`, installs the official `@openclaw/duckduckgo-plugin@2026.12.17`, and enables that provider explicitly. It does not configure Gemini webSearch.
-- DuckDuckGo is key-free and free, but unofficial HTML scraping can be blocked by bot challenges or markup changes. If it fails, use ChatGPT's own research or another explicitly no-cost route; do not silently switch to Gemini grounding.
+- The runtime now pins `tools.web.search.provider = "parallel-free"`, installs the official `@openclaw/parallel-plugin@2026.12.18`, and keeps `@openclaw/duckduckgo-plugin@2026.12.17` installed as a manual fallback. It does not configure Gemini webSearch.
+- Parallel's anonymous free MCP is rate-limited; after the limit it returns throttling and nothing is billed. Search queries and requested URLs are sent to Parallel, so do not include secrets or private user data.
+- DuckDuckGo is the backup, but it scrapes HTML and can be blocked by bot challenges or markup changes. Do not silently switch to Gemini grounding or a paid search API.
 - Google confirms Gemini API Free Tier eligibility is account/project dependent; not all projects qualify. Gemini 3.8 Flash can have very low free request limits and intermittent 503/timeout issues. It remains a conditional model fallback, not a guaranteed free primary.
 Sources:
 - https://docs.openclaw.ai/providers/google
@@ -234,3 +235,15 @@ Sources:
 - https://docs.openclaw.ai/tools/duckduckgo-search
 - https://ai.google.dev/gemini-api/docs/pricing
 - https://ai.google.dev/gemini-api/docs/rate-limits
+
+
+### Parallel Search Free live documentation check
+
+- Official Parallel MCP docs state that anonymous `https://mcp.parallel.ai/mcp` requires no account, API key, or login. `web_search`, `web_fetch`, and `web_decisions` are free at lower rate limits. Once the anonymous limit is reached, additional calls are rate-limited and nothing is billed.
+- OpenClaw's official `@openclaw/parallel-plugin@2026.12.18` exposes `parallel-free` as a keyless search provider.
+- Runtime config now selects `parallel-free` explicitly and keeps DuckDuckGo installed as a manual fallback. No authenticated Parallel connection or API key is configured.
+- Queries and requested URLs are processed by Parallel's hosted service; avoid sending private content or secrets.
+Sources:
+- https://docs.openclaw.ai/tools/parallel-search
+- https://parallel.ai/mcp
+- https://github.com/parallel-web/search-mcp
