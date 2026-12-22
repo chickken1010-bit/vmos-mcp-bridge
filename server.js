@@ -93,7 +93,8 @@ async function captureImage(padCode) {
   if (!r.ok) throw new Error("Screenshot download failed: HTTP " + r.status);
   return { bytes: Buffer.from(await r.arrayBuffer()), mime: r.headers.get("content-type") || "image/jpeg" };
 }
-\nfunction createMcpServer() {
+
+function createMcpServer() {
   const mcp = new McpServer({ name: "vmos-cloud-phone", version: "1.0.0" });
   mcp.tool("vmos_list_devices", "List cloud phones available to the configured VMOS account.", {}, async () => {
     const data = await callVmos("devices", {});
@@ -195,7 +196,8 @@ async function sendCmd(){try{const body=JSON.parse($('payload').value);$('out').
       const finalShot = await captureImage(padCode);
       return send(res, 200, { ok: true, done: false, steps: history, message: "Reached maxSteps; run again if needed.", screenshotMime: finalShot.mime, screenshotBase64: finalShot.bytes.toString("base64") });
     }
-\n    if (req.method === "GET" && url.pathname === "/health") {
+
+    if (req.method === "GET" && url.pathname === "/health") {
       return send(res, 200, { ok: true, service: "vmos-mcp-bridge", mcp: "/mcp" });
     }
     if (url.pathname === "/mcp" && req.method === "POST") {
