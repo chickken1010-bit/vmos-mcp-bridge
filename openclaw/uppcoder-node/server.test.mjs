@@ -199,3 +199,40 @@ test("runtime switches an existing generated config when the provider env change
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+
+test("runtime configures Groq as automatic failover when both free provider keys exist", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "openclaw-model-failover-test-"));
+  const cliDir = path.join(dir, "node_modules", ".bin");
+  const stateDir = path.join(dir, "persistent-state");
+  fs.mkdirSync(cliDir, { recursive: true });
+  const fakeCli = path.join(cliDir, "openclaw");
+  fs.writeFileSync(fakeCli, "#!/usr/bin/env node\\nsetInterval(() => {}, 1000);\\n");
+  fs.chmodSync(fakeCli, 0o755);
+  const child = launch({
+    PORT: "18789",
+    OPENCLAW_GATEWAY_TOKEN: token,
+    OPENCLAW_CONTROL_UI_ORIGIN: origin,
+    OPENCLAW_STATE_DIR: stateDir,
+    GEMINI_API_KEY: "test-gemini-key-not-real",
+    GROQ_API_KEY: "test-groq-key-not-real"
+  }, dir);
+  try {
+    const configPath = path.join(stateDir, "openclaw.json");
+    for (let attempt = 0; attempt < 40 && !fs.existsSync(configPath); attempt++) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    assert.ok(fs.existsSync(configPath), "failover config should be created");
+    const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
+    assert.equal(config.agents.defaults.model.primary, "google/gemini-3.8-flash");
+    assert.deepEqual(config.agents.defaults.model.fallbacks, ["groq/openai/gpt-oss-120b"]);
+    assert.equal(config.models.providers.groq.apiKey, "${GROQ_API_KEY}");
+    assert.equal(config.plugins.allow.includes("google"), true);
+    assert.equal(JSON.stringify(config).includes("test-gemini-key-not-real"), false);
+    assert.equal(JSON.stringify(config).includes("test-groq-key-not-real"), false);
+  } finally {
+    child.kill("SIGTERM");
+    await collect(child);
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
