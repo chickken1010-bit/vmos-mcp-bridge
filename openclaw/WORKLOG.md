@@ -141,3 +141,10 @@ Updated: 2026-12-23
 - Updated `openclaw/README.md` with the new CLI, adapter and research document.
 - Main CI now tests all `*.test.mjs` files in the runtime directory. The most recent successful CI run after LTX adapter fixes was `51159875332`; the newest documentation/CLI commits have new runs still in progress at last poll.
 - Note: the Qwen image and LTX video outputs are temporary public Space files. The CLI copies them into local persistent state before returning success; do not rely on the remote URL after the copy.
+
+
+## Agent invocation wiring
+
+- The OpenClaw Gateway now exports `OPENCLAW_FREE_MEDIA_CLI` as an absolute path to the CLI located beside `server.mjs`, so the agent can invoke it regardless of its workspace working directory.
+- The runtime test asserts the variable points to the actual existing file.
+- Updated Content Factory skill commands to use `node "$OPENCLAW_FREE_MEDIA_CLI" image|video "<prompt>"`.
