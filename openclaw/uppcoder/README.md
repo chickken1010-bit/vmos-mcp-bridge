@@ -62,6 +62,7 @@ Set these Uppcoder secrets/variables together (never commit the key):
 - `GROQ_API_KEY` = key created in the user's Groq Console
 - The runtime defaults `OPENCLAW_MODEL_BASE_URL` to `https://api.groq.com/openai/v1`; no override is needed.
 - Optional: `OPENCLAW_MODEL_API_KEY_ENV=GROQ_API_KEY` (this is the environment-variable *name*, not the secret).
+- The runtime reapplies the selected provider on every restart while preserving unrelated Gateway settings, so switching from Gemini later does not require deleting the persistent state directory.
 
 Groq currently documents Free-plan base limits for this model of 10 requests/minute, 100 requests/day, 8,000 tokens/minute and 200,000 tokens/day. Limits are organization-specific and can change; confirm the live account Limits page before workload planning. Groq's model page lists tool use and a 131,072-token context window. Free plan only: do not upgrade to Developer, add payment details, or enable metered usage.
 
