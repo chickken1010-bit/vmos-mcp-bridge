@@ -17,8 +17,8 @@ Checked: 2026-12-23. This is a practical shortlist for the Content Factory, not 
 | Groq Free | GPT-OSS 120B/20B: published Free-plan limits include 30 RPM, 1,000 RPD, 8,000 TPM, 200,000 TPD. No paid tier is needed for the Free plan. Exact account limits can vary. | OpenAI-compatible: `https://api.groq.com/openai/v1` | **Keep as primary fallback.** |
 | Vaaya Free LLM | 200,000 tokens/day, 30 RPM, no card; one key per GitHub account aged 90+ days. Free models: DeepSeek V4.1 Flash, GPT-OSS 120B, Gemma 4 26B, GPT-OSS 20B. Free while provider sustains it; no uptime SLA. | OpenAI-compatible: `https://vaaya.ai/api/llm/v1`; default `vaaya/free` (or explicit `deepseek/deepseek-v4.1-flash:free`) | **Added to runtime provider chain.** Account-age eligibility remains unverified. |
 | OpenRouter free models | Free `:free` models do not require purchased credits; 20 RPM and 50 requests/day before any credit purchase. A purchase is not required and must not be made. | OpenAI-compatible: `https://openrouter.ai/api/v1`; default `openai/gpt-oss-120b:free` | **Added to runtime provider chain.** Low daily request cap. |
-| Google AI Studio / Gemini | Gemini API has free-tier models and project-specific quotas. Current capacity can be unreliable: official developer-forum replies note transient 503 capacity failures and recommend switching to another free model, capped retries, and checking status. | Native Google provider; current runtime supports Gemini. | Keep as optional primary, never sole dependency. |
-| Cloudflare Workers AI | Workers Free includes 10,000 Neurons/day, but some models require paid billing. Workers AI also has metered pricing above free allocation on Paid plans. | OpenAI-compatible endpoint, but needs Account ID and API token. | **Do not auto-wire.** Risk of metered billing if account is on Paid. |
+| Google AI Studio / Gemini | Free tier exists for some projects, but Google confirms eligibility is evaluated by account/project and not all new projects qualify. Gemini 3.8 Flash free limits reported by Google include low request caps (e.g. 5 RPM / 20 RPD in some projects), and transient 503/timeouts occur. Gemini 3+ Google Search grounding is not free on the Free API tier. | **Conditional fallback only.** Use ordinary generation without Search grounding; fall back to Groq/Vaaya/OpenRouter if 403/429/503. | Keep as optional primary, never sole dependency. |
+| Cloudflare Workers AI | Workers Free includes 10,000 Neurons/day, but some models require paid billing. Workers AI also has metered pricing above free allocation on Paid plans. | OpenAI-compatible endpoint, but needs Account ID and API token. |\n| DuckDuckGo (OpenClaw web search) | Official `@openclaw/duckduckgo-plugin@2026.12.17`, no API key or account, no billing. It scrapes DuckDuckGo's HTML pages rather than an official API; bot challenges and HTML changes can break it. | **Added as explicit web search provider.** Avoids Gemini 3 Google Search grounding charges. | **Do not auto-wire.** Risk of metered billing if account is on Paid. |
 | Cerebras | $5 trial only after adding a verified payment method; expires after 30 days; no permanent free tier. | API available. | **Blacklist for this project.** |
 | Hugging Face Inference Providers | Free users receive no monthly inference credits; API calls require purchased credits or a paid subscription. | OpenAI-like provider routing. | **Blacklist inference API.** Use ZeroGPU Spaces instead. |
 
@@ -220,3 +220,17 @@ Sources:
 - https://docs.github.com/en/billing/concepts/product-billing/github-codespaces
 - https://docs.github.com/en/actions/reference/runners/github-hosted-runners
 - https://docs.github.com/en/actions/concepts/billing-and-usage
+
+
+## Search grounding / no-billing safeguard
+
+- OpenClaw's Google plugin also exposes Gemini Google Search grounding. Google's current developer guidance says Gemini 3+ grounding through the Gemini API is not available on the Free tier; API-key grounding can incur per-query charges. Merely having a free Gemini model key does not make grounding free.
+- The runtime now pins `tools.web.search.provider = "duckduckgo"`, installs the official `@openclaw/duckduckgo-plugin@2026.12.17`, and enables that provider explicitly. It does not configure Gemini webSearch.
+- DuckDuckGo is key-free and free, but unofficial HTML scraping can be blocked by bot challenges or markup changes. If it fails, use ChatGPT's own research or another explicitly no-cost route; do not silently switch to Gemini grounding.
+- Google confirms Gemini API Free Tier eligibility is account/project dependent; not all projects qualify. Gemini 3.8 Flash can have very low free request limits and intermittent 503/timeout issues. It remains a conditional model fallback, not a guaranteed free primary.
+Sources:
+- https://docs.openclaw.ai/providers/google
+- https://docs.openclaw.ai/tools/gemini-search
+- https://docs.openclaw.ai/tools/duckduckgo-search
+- https://ai.google.dev/gemini-api/docs/pricing
+- https://ai.google.dev/gemini-api/docs/rate-limits
