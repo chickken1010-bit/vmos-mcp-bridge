@@ -260,7 +260,7 @@ test("runtime configures Vaaya free DeepSeek as primary and OpenRouter free GPT-
     assert.ok(fs.existsSync(configPath), "free provider chain config should be created");
     const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
     assert.equal(config.agents.defaults.model.primary, "vaaya/deepseek/deepseek-v4.1-flash:free");
-    assert.deepEqual(config.agents.defaults.model.fallbacks, ["openrouter/openai/gpt-oss-120b:free"]);
+    assert.deepEqual(config.agents.defaults.model.fallbacks, ["openrouter/openrouter/free"]);
     assert.equal(config.models.providers.vaaya.baseUrl, "https://vaaya.ai/api/llm/v1");
     assert.equal(config.models.providers.vaaya.apiKey, "${VAAYA_API_KEY}");
     assert.equal(config.models.providers.openrouter.baseUrl, "https://openrouter.ai/api/v1");
