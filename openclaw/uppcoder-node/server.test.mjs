@@ -56,7 +56,7 @@ test("runtime writes a protected first-run config and launches one authenticated
   const argsPath = path.join(dir, "args.json");
   const fakeCli = path.join(cliDir, "openclaw");
   fs.writeFileSync(fakeCli, `#!/usr/bin/env node
-import fs from "node:fs";
+const fs = require("node:fs");
 fs.writeFileSync(process.env.TEST_ARGS_PATH, JSON.stringify({ args: process.argv.slice(2), token: process.env.OPENCLAW_GATEWAY_TOKEN }));
 setInterval(() => {}, 1000);
 `);
