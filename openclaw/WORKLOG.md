@@ -45,3 +45,33 @@ Updated: 2026-12-23
 - No public publishing or outbound content delivery.
 - No video generation.
 - No changes to the legacy VMOS Railway service or `main`.
+
+
+## Additional work completed: free provider and infrastructure sweep
+
+1. Researched official provider documentation and GitHub projects for no-card/no-credit APIs, free GPU, free VPS and lightweight OpenClaw replacements.
+2. Added Vaaya Free LLM and OpenRouter free-model support to the Uppcoder runtime. Provider selection now detects configured keys and constructs a fallback chain across Gemini, Groq, Vaaya and OpenRouter. Keys remain environment-variable references only.
+3. Added an automated test for Vaaya primary + OpenRouter fallback and secret non-disclosure.
+4. Added `openclaw/FREE-SOURCES-RESEARCH.md` with source links, free quotas, limitations, blacklist decisions, candidate runtimes and a migration recommendation.
+5. Confirmed Creative Claw account balance is 25 credits. No credits were spent. Its free first video quota is already consumed; another video was estimated at 50 credits, so media generation was skipped. Existing Video Box workspace is at its 2-project limit; export costs credits. No existing media projects were modified.
+6. Found a viable free image/video route through Hugging Face ZeroGPU public Spaces: 5 GPU minutes/day for free accounts, 2 minutes unauthenticated, with Gradio API endpoints. A Hugging Face token is not available in host secrets; some Spaces require one. No key was fabricated or requested, and no paid quota was used.
+7. Evaluated agent alternatives. RsClaw is the strongest candidate if OpenClaw fails live deployment; it has a migration path but has not yet been built or tested here. OpenClaw remains current because its Gateway and health checks pass CI.
+8. Confirmed Uppcoder's documented workflow is repository connect/pull, stack terminal, and SSH; no public deployment/configuration API was identified in the official developer docs. Existing browser session remains unavailable to this assistant.
+
+## Free-only blacklist / exclusions
+
+- Do not call Creative Claw paid image/video/audio generation; do not consume the remaining 25 credits.
+- Do not use Hugging Face Inference Providers for Free accounts (no included credits).
+- Do not use Cerebras trial (requires payment method and expires).
+- Do not auto-wire Cloudflare Workers AI until the account's billing mode is known; some model routes can be metered.
+- Do not use Render Free for an always-on persistent runtime (15-minute idle sleep and ephemeral disk).
+- Do not use Simafri's 512 MB VPS for the agent runtime.
+- Do not rely on Oracle Cloud if card verification is required.
+- Do not upgrade any plan or purchase credits.
+
+## New CI
+
+- Provider-chain commit: `cd923d4a01ac7e60579f39c93eb549338d40ba65`.
+- GitHub Actions run: `51157391761`, started 2026-12-22 20:07 UTC. Gateway health step was still running at last poll; final result not yet confirmed.
+- Research document commit: `22cc3b56ee1734dafb39901f4a4c84c6c9c1876e`.
+- The exact latest branch state must be re-tested after the documentation commit.
