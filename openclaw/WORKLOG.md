@@ -164,3 +164,12 @@ Updated: 2026-12-23
 - The provider's own terms also state no uptime guarantee/support commitment and automatic deletion at expiry.
 - Reclassified GratisVPS from temporary candidate to **blacklist / do not register**. No account, email, or project data was submitted.
 - Wispbyte remains a legitimate small-service candidate based on its current operator details and 4.5/5 Trustpilot profile, but its 512 MB limit is not enough for the OpenClaw Gateway.
+
+
+## GitHub free compute and Givemotion evaluation (2026-12-23)
+
+- Added GitHub Codespaces Free to the compute shortlist: 120 core-hours/month + 15 GB-month storage for personal Free accounts; no payment method required to start; usage hard-stops at quota if no payment method is attached. Good interactive dev environment, not a persistent server.
+- Confirmed standard GitHub Actions runners are free and unlimited for public repositories. ubuntu-latest currently provides 4 vCPU, 16 GB RAM and 14 GB SSD. Good for ephemeral builds/tests/render jobs, not a persistent VPS.
+- Added a deterministic 5-second vertical Givemotion test composition to the active working branch and a CI job to install Givemotion, check the composition, render an MP4 and verify its metadata. It uses only the public GitHub runner and no media credits.
+- The separate `givemotion-eval` branch remains an isolated prototype; the active working branch now contains the same evaluation assets and workflow.
+- Public repository caution: never write private content, credentials or tokens into Actions logs/artifacts.
