@@ -1,53 +1,51 @@
-# OpenClaw Lite + Content Factory (Railway Free experiment)
+# OpenClaw + Content Factory (free-hosting track)
 
-This folder contains the zero-cost Content Factory foundation and the current low-memory OpenClaw configuration. The production branch `main` remains untouched.
+This folder contains the zero-cost Content Factory foundation and deployment targets. The production branch `main` remains untouched.
 
 ## Current architecture
 
-- ChatGPT: planning and human review.
-- OpenClaw Lite: separate Railway service, intended to execute one task at a time.
+- ChatGPT: planning, task definition and human review.
+- OpenClaw: independent execution Gateway; VMOS is not required.
 - Content Factory skill and job contract: in this repository.
-- VMOS is **not part of the Content Factory architecture**. The old `vmos-bridge` service is left untouched and is not connected to OpenClaw Lite.
+- The old VMOS Railway service is left untouched and is not connected to this architecture.
+- Hosting target: Uppcoder Spark (advertised 2 GB RAM / 1 CPU / 2 GB disk), subject to account-side verification.
 
-## Railway deployment
+## Hosting decision
 
-- Project: `Cloud Browser Bridge`
-- New service: `openclaw-lite`
-- Image: `ghcr.io/openclaw/openclaw:latest`
-- Public domain: `https://openclaw-lite-production.up.railway.app`
-- Gateway port and Railway `PORT`: `18789`
-- Resource limit: `0.5 GB RAM`, `1 vCPU`
-- Node heap cap: `256 MB`
-- Restart policy: `ON_FAILURE`, max 3 retries
-- Health check: `/healthz`
-- State directory currently points to `/tmp/openclaw-state` because the newly attached Railway volume is not writable by the container's non-root user. **State in /tmp is ephemeral and can be lost on redeploy/restart.** The volume is attached at `/home/node/.openclaw` but is not being used for the current config/state path.
+Railway Free's 512 MB container repeatedly failed OpenClaw health checks and exceeded its safe memory budget. The service remains a failed experiment; do not treat it as a working Gateway and do not spend money trying to force it.
 
-The active low-memory config is also stored in `railway/openclaw-lite.json`. It sets main and sub-agent concurrency to 1, disables Swarm and cron, and disables plugins to reduce optional startup work.
+Uppcoder's public Spark plan page currently advertises one app + one database, 2 GB RAM, 2 GB disk, one CPU core and 10 GB monthly transfer, no card and no time limit:
+- https://portal.uppcoder.com/pricing
+- https://portal.uppcoder.com/guides/free-app-hosting-no-credit-card
 
-### Deployment status (2026-12-22)
+Deployment files are in `uppcoder/`. They use the official OpenClaw GHCR image and the documented Gateway command. The provider account, app, persistent volume and secrets still need to be configured in Uppcoder's signed-in dashboard. No provider API currently lets this repository provision those resources automatically.
 
-- [x] Separate `openclaw-lite` Railway service created.
-- [x] 500,000,000-byte memory limit and 1 vCPU applied.
-- [x] Gateway domain, `PORT`, and health-check path configured.
-- [x] Gateway token stored as a Railway secret variable (never commit it).
-- [x] One-at-a-time concurrency, Swarm off, cron off, plugins off configured.
-- [ ] Successful Railway health check and stable online state **not yet verified**. Latest deployment is still `DEPLOYING`; previous attempts failed health checks.
-- [ ] Memory is over the safe budget: startup logs reached about 509 MB RSS. OpenClaw's own diagnostics estimate lean worker floors around 584–600 MiB, above the available 405 MiB worker budget in this 500 MB container.
-- [ ] Persistent writable state volume not yet fixed.
-- [ ] Model provider credentials not configured. Plugins are currently disabled, so this is only a minimal Gateway boot experiment, not a functioning AI Content Factory yet.
-- [ ] MCP or ChatGPT → OpenClaw task handoff is not connected.
+## Uppcoder deployment status
 
-**Compatibility warning:** OpenClaw's official hosting FAQ lists 1 GB RAM as the absolute minimum VPS target and recommends 2 GB or more. 512 MB is below its supported minimum; slowing tasks cannot remove the Gateway's baseline memory requirement. See https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting.
+- [x] Official-image Dockerfile added at `uppcoder/Dockerfile`.
+- [x] Conservative single-worker config example added at `uppcoder/openclaw.example.json`.
+- [x] Step-by-step deployment and zero-cost guardrails documented at `uppcoder/README.md`.
+- [ ] Uppcoder Spark plan confirmed inside the user's account.
+- [ ] App imported from this branch with the nested Dockerfile.
+- [ ] Persistent writable state mounted at `/home/node/.openclaw`.
+- [ ] Gateway token stored as a provider secret.
+- [ ] Gateway health and Control UI login verified.
+- [ ] Harmless test task completed within resource limits.
+- [ ] Model provider configured with explicit cost controls.
 
-Do not claim the Gateway is online until Railway reports a successful deployment and `/healthz` returns HTTP 200.
+The official OpenClaw Docker guide documents the official image and Gateway command: https://docs.openclaw.ai/install/docker. The config volume contains sensitive sign-in and credential state; keep it private and use a unique token.
+
+## Railway experiment (historical)
+
+A separate `openclaw-lite` service was created in the existing Railway project with 500 MB RAM and 1 vCPU. Startup reached about 509 MB RSS and failed health checks. It is not the chosen host. Do not upgrade it or add paid resources. The original VMOS service is not modified.
 
 ## Cost and safety rules
 
-- Keep Railway on the Free plan. Do not upgrade or create paid resources.
-- Do not call paid model/image/video APIs without explicit approval.
-- Keep content in draft mode. Human approval is required before publishing, purchases, deleting files, or sending messages.
+- Keep all hosting on a verified free plan; do not add paid extras or enter billing upgrades.
+- No paid model, image or video API calls without explicit approval.
+- Hosting being free does not make model inference free. Do not configure a metered provider without cost controls and explicit approval.
+- Keep content in draft mode. Human approval is required before publishing, purchases, deleting files or sending messages.
 - Do not generate video unless the user explicitly requests video generation.
-- Treat free-tier availability, third-party quotas, and API pricing as separate from Railway hosting.
 
 ## Content Factory foundation
 
@@ -60,4 +58,4 @@ Do not claim the Gateway is online until Railway reports a successful deployment
 ## Validation
 
 - The sample job passed local Node.js validation.
-- GitHub Actions run [#4](https://github.com/chickken1010-bit/vmos-mcp-bridge/actions/runs/51132664418) completed successfully: sample job validation and schema JSON validation both passed.
+- GitHub Actions run [#4](https://github.com/chickken1010-bit/vmos-mcp-bridge/actions/runs/51132664418) completed successfully for the original foundation checks.
