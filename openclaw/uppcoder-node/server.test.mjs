@@ -57,7 +57,7 @@ test("runtime writes a protected first-run config and launches one authenticated
   const fakeCli = path.join(cliDir, "openclaw");
   fs.writeFileSync(fakeCli, `#!/usr/bin/env node
 const fs = require("node:fs");
-fs.writeFileSync(process.env.TEST_ARGS_PATH, JSON.stringify({ args: process.argv.slice(2), token: process.env.OPENCLAW_GATEWAY_TOKEN }));
+fs.writeFileSync(process.env.TEST_ARGS_PATH, JSON.stringify({ args: process.argv.slice(2), token: process.env.OPENCLAW_GATEWAY_TOKEN, nodeOptions: process.env.NODE_OPTIONS }));
 setInterval(() => {}, 1000);
 `);
   fs.chmodSync(fakeCli, 0o755);
@@ -81,6 +81,7 @@ setInterval(() => {}, 1000);
     assert.ok(args.args.includes("token"));
     assert.ok(!args.args.includes(token), "secret must not appear in process arguments");
     assert.equal(args.token, token);
+    assert.match(args.nodeOptions, /--max-old-space-size=1024/);
 
     const configPath = path.join(stateDir, "openclaw.json");
     const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
