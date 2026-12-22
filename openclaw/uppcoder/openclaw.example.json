@@ -30,7 +30,8 @@
     "enabled": true,
     "allow": [
       "google",
-      "duckduckgo"
+      "duckduckgo",
+      "parallel"
     ],
     "entries": {
       "google": {
@@ -38,11 +39,15 @@
       },
       "duckduckgo": {
         "enabled": true
+      },
+      "parallel": {
+        "enabled": true
       }
     },
     "load": {
       "paths": [
-        "/home/node/.openclaw/extensions/duckduckgo/node_modules/@openclaw/duckduckgo-plugin"
+        "/home/node/.openclaw/extensions/duckduckgo/node_modules/@openclaw/duckduckgo-plugin",
+        "/home/node/.openclaw/extensions/parallel/node_modules/@openclaw/parallel-plugin"
       ]
     }
   },
@@ -53,7 +58,7 @@
     "web": {
       "search": {
         "enabled": true,
-        "provider": "duckduckgo",
+        "provider": "parallel-free",
         "maxResults": 5
       }
     }
