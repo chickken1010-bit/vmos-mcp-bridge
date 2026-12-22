@@ -106,10 +106,11 @@ jobs:
       - name: Download a small open GGUF model
         run: |
           curl -fL --retry 3 --retry-delay 2 "https://huggingface.co/ggml-org/Qwen3-0.6B-GGUF/resolve/afe8ad3577aa22500b3cd1c880f153b3b0e1cae8/Qwen3-0.6B-Q4_0.gguf" -o /tmp/qwen3-0.6b-q4_0.gguf
-          test "$(stat -c%s /tmp/qwen3-0.6b-q4km.gguf)" -gt 400000000
+          test "$(stat -c%s /tmp/qwen3-0.6b-q4_0.gguf)" -gt 400000000
+          echo "da2572f16c06133561ce56accaa822216f2391ef4d37fba427801cd6736417d4  /tmp/qwen3-0.6b-q4_0.gguf" | sha256sum -c -
       - name: Start llama.cpp under a 1.2 GB / 1 CPU limit
         run: |
-          docker run -d --name qwen-local --memory=1200m --memory-swap=1200m --cpus=1 -p 8080:8080 -v /tmp:/models ghcr.io/ggml-org/llama.cpp:server -m /models/qwen3-0.6b-q4km.gguf -c 2048 --threads 1 --threads-batch 1 --parallel 1 --batch-size 128 --ubatch-size 128 --host 0.0.0.0 --port 8080
+          docker run -d --name qwen-local --memory=1200m --memory-swap=1200m --cpus=1 -p 8080:8080 -v /tmp:/models ghcr.io/ggml-org/llama.cpp:server -m /models/qwen3-0.6b-q4_0.gguf -c 2048 --threads 1 --threads-batch 1 --parallel 1 --batch-size 128 --ubatch-size 128 --host 0.0.0.0 --port 8080
       - name: Wait for local model and test OpenAI-compatible completion
         run: |
           ready=0
