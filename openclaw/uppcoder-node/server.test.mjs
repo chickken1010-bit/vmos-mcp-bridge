@@ -234,3 +234,43 @@ test("runtime configures Groq as automatic failover when both free provider keys
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+
+test("runtime configures Vaaya free DeepSeek as primary and OpenRouter free GPT-OSS as failover", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "openclaw-free-provider-chain-test-"));
+  const cliDir = path.join(dir, "node_modules", ".bin");
+  const stateDir = path.join(dir, "persistent-state");
+  fs.mkdirSync(cliDir, { recursive: true });
+  const fakeCli = path.join(cliDir, "openclaw");
+  fs.writeFileSync(fakeCli, "#!/usr/bin/env node\\nsetInterval(() => {}, 1000);\\n");
+  fs.chmodSync(fakeCli, 0o755);
+  const child = launch({
+    PORT: "18789",
+    OPENCLAW_GATEWAY_TOKEN: token,
+    OPENCLAW_CONTROL_UI_ORIGIN: origin,
+    OPENCLAW_STATE_DIR: stateDir,
+    VAAYA_API_KEY: "test-vaaya-key-not-real",
+    OPENROUTER_API_KEY: "test-openrouter-key-not-real"
+  }, dir);
+  try {
+    const configPath = path.join(stateDir, "openclaw.json");
+    for (let attempt = 0; attempt < 40 && !fs.existsSync(configPath); attempt++) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    assert.ok(fs.existsSync(configPath), "free provider chain config should be created");
+    const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
+    assert.equal(config.agents.defaults.model.primary, "vaaya/deepseek/deepseek-v4.1-flash:free");
+    assert.deepEqual(config.agents.defaults.model.fallbacks, ["openrouter/openai/gpt-oss-120b:free"]);
+    assert.equal(config.models.providers.vaaya.baseUrl, "https://vaaya.ai/api/llm/v1");
+    assert.equal(config.models.providers.vaaya.apiKey, "${VAAYA_API_KEY}");
+    assert.equal(config.models.providers.openrouter.baseUrl, "https://openrouter.ai/api/v1");
+    assert.equal(config.models.providers.openrouter.apiKey, "${OPENROUTER_API_KEY}");
+    const serialized = JSON.stringify(config);
+    assert.equal(serialized.includes("test-vaaya-key-not-real"), false);
+    assert.equal(serialized.includes("test-openrouter-key-not-real"), false);
+  } finally {
+    child.kill("SIGTERM");
+    await collect(child);
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
