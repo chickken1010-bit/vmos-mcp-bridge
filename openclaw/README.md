@@ -62,7 +62,7 @@ A separate `openclaw-lite` service was created in the existing Railway project w
 - `content-job.schema.json`: job contract with budget fixed at $0 and draft-only publishing.
 - `validate-job.mjs`: zero-dependency Node.js job validator.
 - `test-validator.mjs`: positive and negative validation tests.
-- `uppcoder-node/server.mjs`: low-resource Gateway bootstrap.
+- `uppcoder-node/server.mjs`: low-resource Gateway bootstrap.\n- `uppcoder-node/free-media.mjs` and `free-media-cli.mjs`: tested no-credit Hugging Face ZeroGPU image and LTX video adapters; downloads temporary outputs into the persistent OpenClaw state directory.\n- `FREE-SOURCES-RESEARCH.md`: verified no-card infrastructure, free inference/media sources, limitations and blacklist.
 - `examples/sample-job.json`: sample Vietnamese Minecraft Shorts job.
 
 ## Validation
