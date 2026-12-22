@@ -163,9 +163,13 @@ export async function saveFreeAsset({
 }) {
   if (!["image", "video"].includes(mediaType)) throw new Error("mediaType must be image or video.");
   if (!outputDir || typeof outputDir !== "string") throw new Error("outputDir is required.");
-  const base = checkedSpaceUrl(spaceUrl);
+  const source = new URL(spaceUrl);
+  const isHuggingFaceSpace = source.protocol === "https:" && source.hostname.endsWith(".hf.space");
+  const isPollinationsClassicImage = source.origin === "https://image.pollinations.ai" && mediaType === "image";
+  if (!isHuggingFaceSpace && !isPollinationsClassicImage) throw new Error("Source must be a public HTTPS Hugging Face Space or the Pollinations Classic image host.");
+  const base = source.origin;
   const url = new URL(assetUrl);
-  if (url.protocol !== "https:" || url.origin !== base) throw new Error("Asset URL must come from the same HTTPS Hugging Face Space.");
+  if (url.protocol !== "https:" || url.origin !== base) throw new Error("Asset URL must come from the exact approved HTTPS media source.");
   const response = await fetchImpl(url.href, { signal: AbortSignal.timeout(60_000) });
   if (!response.ok) throw new Error(`Asset download failed: HTTP ${response.status}`);
   const contentType = (response.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
@@ -184,4 +188,37 @@ export async function saveFreeAsset({
   const filePath = path.join(directory, `${mediaType}-${Date.now()}-${randomUUID()}${extension}`);
   await writeFile(filePath, bytes, { flag: "wx", mode: 0o600 });
   return { filePath, bytes: bytes.length, contentType };
+}
+
+
+/**
+ * Free, no-key Pollinations Classic image route.
+ * It is rate-limited to one image per 45 seconds per IP and max 768×768.
+ */
+export async function generatePollinationsClassicImage({
+  prompt,
+  width = 768,
+  height = 768,
+  seed = Math.floor(Date.now() / 1000),
+  timeoutMs = 120_000,
+  fetchImpl = fetch
+}) {
+  if (typeof prompt !== "string" || !prompt.trim()) throw new Error("A non-empty image prompt is required.");
+  if (![width, height].every((n) => Number.isInteger(n) && n >= 256 && n <= 768)) throw new Error("Pollinations Classic dimensions must be integers from 256 to 768.");
+  const url = new URL(`https://image.pollinations.ai/prompt/${encodeURIComponent(prompt.trim())}`);
+  url.searchParams.set("width", String(width));
+  url.searchParams.set("height", String(height));
+  url.searchParams.set("seed", String(seed));
+  url.searchParams.set("nologo", "true");
+  url.searchParams.set("safe", "true");
+  const response = await fetchImpl(url.href, { signal: AbortSignal.timeout(timeoutMs) });
+  if (!response.ok) throw new Error(`Pollinations Classic image failed: HTTP ${response.status}`);
+  const contentType = (response.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+  if (!["image/jpeg", "image/png", "image/webp"].includes(contentType)) throw new Error(`Pollinations Classic returned unexpected content type: ${contentType || "missing"}`);
+  return {
+    provider: "pollinations-classic",
+    spaceUrl: "https://image.pollinations.ai",
+    imageUrl: url.href,
+    metadata: { width, height, seed, contentType, free: true, noKey: true }
+  };
 }
