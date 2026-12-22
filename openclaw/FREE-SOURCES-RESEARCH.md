@@ -19,6 +19,9 @@ Checked: 2026-12-23. This is a practical shortlist for the Content Factory, not 
 | OpenRouter free models | Free `:free` models do not require purchased credits; 20 RPM and 50 requests/day before any credit purchase. Never purchase credits. | OpenAI-compatible: `https://openrouter.ai/api/v1`; dynamic router `openrouter/free` | **Added to runtime provider chain.** Low daily request cap. |
 | Google AI Studio / Gemini | Free tier exists for some projects, but Google confirms eligibility is account/project-dependent. Gemini 3.8 Flash has low free request caps in some projects (e.g. 5 RPM / 20 RPD) and can return transient 503/timeouts. Gemini 3+ Search grounding is not free on the Free API tier. | Native Google provider. | **Conditional fallback only.** Ordinary generation only; never use Google Search grounding. Fall back on 403/429/503. |
 | Cloudflare Workers AI | Workers Free includes 10,000 Neurons/day. Paid plans can meter usage above allowance and some models require paid billing. | OpenAI-compatible endpoint; requires Account ID and API token. | **Do not auto-wire** until the account billing mode is known. |
+| SambaNova Cloud | Official rate-limit docs define a no-card Free Tier at 20 RPM, 20 RPD and 200,000 TPD per model. But the current official plans page says a payment method and credit purchase are required to run first requests. | OpenAI-compatible: `https://api.sambanova.ai/v1`. | **Unverified / do not wire yet.** Official signup and billing pages conflict; no account was created and no card will be added. |
+| Together AI | No free trial; minimum $5 credit purchase required before API keys/inference. | OpenAI-compatible. | **Blacklist.** Requires paid credits. |
+| NVIDIA NIM hosted APIs | New accounts may receive 5,000 trial credits; preview access is time-limited and evaluation-only. | NVIDIA API Catalog. | **Blacklist for this project.** Credit-based trial is not a permanent no-credit tier. |
 | Parallel Search Free (OpenClaw web search) | Official `@openclaw/parallel-plugin@2026.12.18`; anonymous MCP endpoint, no account, API key or billing. Shared free tier is rate-limited; after the limit, calls are throttled and nothing is billed. Returns ranked, LLM-optimized excerpts. | `https://mcp.parallel.ai/mcp`; OpenClaw provider `parallel-free` | **Primary explicit web search provider.** |
 | DuckDuckGo (OpenClaw web search) | Official `@openclaw/duckduckgo-plugin@2026.12.17`, no API key/account/billing. Scrapes DuckDuckGo HTML rather than an official API; bot challenges and markup changes can break it. | OpenClaw provider `duckduckgo` | **Installed as manual fallback** if Parallel free is rate-limited. |
 | Cerebras | $5 trial requires a verified payment method, expires after 30 days; no permanent free tier. | API available. | **Blacklist.** |
@@ -273,3 +276,15 @@ Sources:
 - https://github.com/pollinations/pollinations/blob/main/gen.pollinations.ai/src/docs/quick-start.md
 - https://github.com/pollinations/pollinations/blob/main/enter.pollinations.ai/POLLEN_FAQ.md
 - https://github.com/pollinations/pollinations/blob/main/gen.pollinations.ai/src/docs/models.md
+
+
+### Additional LLM provider billing checks
+
+- SambaNova official rate-limit documentation describes a no-payment-method Free Tier (20 RPM, 20 RPD, 200,000 TPD per model), but its current official Plans page says users must add a payment method and purchase credits before first inference. This contradiction makes it unsuitable to wire into an unattended free-only agent until the provider clarifies new-account access. No account was created and no card will be added.
+- Together AI officially ended its free trial and requires at least $5 in prepaid credits before inference/API keys. Blacklisted.
+- NVIDIA-hosted NIM preview APIs offer trial credits (up to 5,000 on new accounts) and are restricted to evaluation, not a permanent no-credit allowance. Blacklisted under the project's no-credit rule.
+Sources:
+- https://docs.sambanova.ai/docs/en/models/rate-limits
+- https://cloud.sambanova.ai/plans
+- https://support.together.ai/articles/1862638756-changes-to-free-tier-and-billing-july-2025
+- https://developer.nvidia.com/nim
