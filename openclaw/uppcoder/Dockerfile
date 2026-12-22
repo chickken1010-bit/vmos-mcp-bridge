@@ -15,8 +15,7 @@ EXPOSE 18789
 USER root
 RUN mkdir -p /home/node/.openclaw/extensions/duckduckgo && chown -R node:node /home/node/.openclaw
 USER node
-RUN npm install --prefix /home/node/.openclaw/extensions/duckduckgo --no-audit --no-fund @openclaw/duckduckgo-plugin@2026.12.17 \\
-    && npm install --prefix /home/node/.openclaw/extensions/parallel --no-audit --no-fund @openclaw/parallel-plugin@2026.12.18
+RUN npm install --prefix /home/node/.openclaw/extensions/duckduckgo --no-audit --no-fund @openclaw/duckduckgo-plugin@2026.12.17 && npm install --prefix /home/node/.openclaw/extensions/parallel --no-audit --no-fund @openclaw/parallel-plugin@2026.12.18
 
 # Keep the official image's node user and entrypoint; start only one Gateway.
 CMD ["node", "openclaw.mjs", "gateway", "--bind", "lan", "--port", "18789"]
