@@ -15,7 +15,7 @@ This folder contains the zero-cost Content Factory foundation and the current lo
 - New service: `openclaw-lite`
 - Image: `ghcr.io/openclaw/openclaw:latest`
 - Public domain: `https://openclaw-lite-production.up.railway.app`
-- Gateway port: `18789`
+- Gateway port and Railway `PORT`: `18789`
 - Resource limit: `0.5 GB RAM`, `1 vCPU`
 - Node heap cap: `256 MB`
 - Restart policy: `ON_FAILURE`, max 3 retries
@@ -28,14 +28,16 @@ The active low-memory config is also stored in `railway/openclaw-lite.json`. It 
 
 - [x] Separate `openclaw-lite` Railway service created.
 - [x] 500,000,000-byte memory limit and 1 vCPU applied.
-- [x] Gateway domain and port configured.
-- [x] Token authentication secret stored as a Railway variable (never commit it).
+- [x] Gateway domain, `PORT`, and health-check path configured.
+- [x] Gateway token stored as a Railway secret variable (never commit it).
 - [x] One-at-a-time concurrency, Swarm off, cron off, plugins off configured.
-- [ ] Successful Railway health check and stable online state **not yet verified**.
-- [ ] Memory margin is tight: startup logs reached about 509 MB RSS on the 500 MB service limit before the lean config was applied. Later lean-config startup logs showed lower early-stage usage, but stable post-start memory and health still need verification.
+- [ ] Successful Railway health check and stable online state **not yet verified**. Latest deployment is still `DEPLOYING`; previous attempts failed health checks.
+- [ ] Memory is over the safe budget: startup logs reached about 509 MB RSS. OpenClaw's own diagnostics estimate lean worker floors around 584–600 MiB, above the available 405 MiB worker budget in this 500 MB container.
 - [ ] Persistent writable state volume not yet fixed.
 - [ ] Model provider credentials not configured. Plugins are currently disabled, so this is only a minimal Gateway boot experiment, not a functioning AI Content Factory yet.
 - [ ] MCP or ChatGPT → OpenClaw task handoff is not connected.
+
+**Compatibility warning:** OpenClaw's official hosting FAQ lists 1 GB RAM as the absolute minimum VPS target and recommends 2 GB or more. 512 MB is below its supported minimum; slowing tasks cannot remove the Gateway's baseline memory requirement. See https://docs.openclaw.ai/help/faq-first-run/providers-and-hosting.
 
 Do not claim the Gateway is online until Railway reports a successful deployment and `/healthz` returns HTTP 200.
 
@@ -57,4 +59,5 @@ Do not claim the Gateway is online until Railway reports a successful deployment
 
 ## Validation
 
-The sample job was validated locally with Node.js and passed the schema/contract checks. The GitHub Actions workflow file exists; do not report it as passed until an actual successful workflow run is visible.
+- The sample job passed local Node.js validation.
+- GitHub Actions run [#4](https://github.com/chickken1010-bit/vmos-mcp-bridge/actions/runs/51132664418) completed successfully: sample job validation and schema JSON validation both passed.
