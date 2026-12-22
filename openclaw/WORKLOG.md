@@ -99,3 +99,15 @@ Updated: 2026-12-23
 - The image-generation route is now an actual tested provider, unlike the earlier AI Horde candidate, which accepted a request but had a long queue (position >1,000).
 - No AI Horde kudos, Creative Claw credits, Hugging Face paid credits, or external payments were used.
 - Exact successful image result: https://akhaliq-qwen-image-21-turbo-studio.hf.space/gradio_api/file=/tmp/gradio/qwen_09580a3447083823.png
+
+
+## Free LTX video generation and adapter (2026-12-23)
+
+- Successfully generated a short MP4 through the public Hugging Face Space `deeprat/LTX-Video-ZeroGPU-Optimized`, anonymously and without a token.
+- Request: text-to-video, 256x256, 2-second target, 9 input frames, 13B Distilled LTX Video 0.9.8.
+- Output verified from MP4 headers: 256x256, 1.9 seconds, 57 frames, 5,505 bytes, HTTP content-type `video/mp4`.
+- Exact temporary video URL: https://deeprat-ltx-video-zerogpu-optimized.hf.space/gradio_api/file=/tmp/gradio/4f7d991cd5707094a66cdf104b4dde7e657a1aabffa97848f44c99624541070d/output_97800.mp4
+- Added `generateFreeSpaceVideo()` to `openclaw/uppcoder-node/free-media.mjs` and tests to `free-media.test.mjs`.
+- Test coverage includes Gradio request ordering, default size/duration, invalid input rejection, SSE output parsing, and GPU quota errors.
+- Two other candidate Spaces (LTX 2.3 Turbo and Wan 2.2) returned HTTP 503 / paused; excluded from active provider list until they resume.
+- No credits, kudos, API keys, payment, or public publishing used.
