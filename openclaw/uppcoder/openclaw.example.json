@@ -42,7 +42,7 @@
     },
     "load": {
       "paths": [
-        "./node_modules/@openclaw/duckduckgo-plugin"
+        "/home/node/.openclaw/extensions/duckduckgo/node_modules/@openclaw/duckduckgo-plugin"
       ]
     }
   },
