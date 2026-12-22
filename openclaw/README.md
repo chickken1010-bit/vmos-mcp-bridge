@@ -29,12 +29,15 @@ The provider account, app, runtime secrets and persistent state still need to be
 - [x] Native Node runtime scaffold added at `uppcoder-node/`.
 - [x] Node 26.15.1 pinned; package engines enforce supported runtime.
 - [x] Gateway bootstrap checks a strong token, requires a bare HTTPS origin, pins the Control UI origin allowlist, and never writes the token to config or command arguments.
-- [x] Single-agent limits, plugins disabled, swarm disabled, cron disabled.
+- [x] Single-agent limits, Google provider plugin allowlisted only, swarm disabled, cron disabled.
+- [x] Default model set to Google Gemini 3.8 Flash (standard API Free Tier, subject to account eligibility and quota).
+- [x] Free-tier privacy, no-billing, and no-Google-Search-grounding constraints documented.
 - [x] Deployment guide updated for Uppcoder's documented Node stack.
 - [x] Runtime integration/security tests added to GitHub Actions (token, origin, port, file permissions, generated config, and CLI arguments).
 - [ ] Spark plan confirmed inside the user's account.
 - [ ] Native Node app provisioned from this branch.
-- [ ] Provider secret and exact HTTPS Control UI origin configured.
+- [ ] `GEMINI_API_KEY` configured as a host secret for an eligible Free Tier project; no billing linked.
+- [ ] Exact HTTPS Control UI origin configured.
 - [ ] State persistence across restart verified.
 - [ ] Gateway health and Control UI login verified.
 - [ ] Harmless test task completed within resource limits.
