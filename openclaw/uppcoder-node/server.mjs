@@ -101,11 +101,12 @@ function applyModelConfig(config) {
   config.plugins = {
     ...(config.plugins || {}),
     enabled: true,
-    allow: googleEnabled ? ["google", "duckduckgo"] : ["duckduckgo"],
+    allow: googleEnabled ? ["google", "duckduckgo", "parallel"] : ["duckduckgo", "parallel"],
     entries: {
       ...(config.plugins?.entries || {}),
       ...(googleEnabled ? { google: { ...(config.plugins?.entries?.google || {}), enabled: true } } : {}),
-      duckduckgo: { ...(config.plugins?.entries?.duckduckgo || {}), enabled: true }
+      duckduckgo: { ...(config.plugins?.entries?.duckduckgo || {}), enabled: true },
+      parallel: { ...(config.plugins?.entries?.parallel || {}), enabled: true }
     }
   };
   for (const provider of availableProviders) {
@@ -128,13 +129,15 @@ function applyModelConfig(config) {
   const pluginPaths = Array.isArray(config.plugins.load.paths) ? config.plugins.load.paths : [];
   const duckDuckGoPluginPath = path.join(runtimeDir, "node_modules", "@openclaw", "duckduckgo-plugin");
   if (!pluginPaths.includes(duckDuckGoPluginPath)) pluginPaths.push(duckDuckGoPluginPath);
+  const parallelPluginPath = path.join(runtimeDir, "node_modules", "@openclaw", "parallel-plugin");
+  if (!pluginPaths.includes(parallelPluginPath)) pluginPaths.push(parallelPluginPath);
   config.plugins.load.paths = pluginPaths;
   config.tools ??= {};
   config.tools.web ??= {};
   config.tools.web.search = {
     ...(config.tools.web.search || {}),
     enabled: true,
-    provider: "duckduckgo",
+    provider: "parallel-free",
     maxResults: 5
   };
   config.skills ??= {};
