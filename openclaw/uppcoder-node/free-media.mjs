@@ -1,3 +1,7 @@
+import { mkdir, writeFile } from "node:fs/promises";
+import path from "node:path";
+import { randomUUID } from "node:crypto";
+
 const DEFAULT_SPACE = "https://akhaliq-qwen-image-21-turbo-studio.hf.space";
 
 function checkedSpaceUrl(value) {
@@ -143,3 +147,41 @@ export async function generateFreeSpaceVideo({
 }
 
 export { DEFAULT_LTX_SPACE as DEFAULT_FREE_VIDEO_SPACE };
+
+
+/**
+ * Download a temporary public Space asset into persistent local storage.
+ * Only the exact originating Space host is accepted to avoid URL substitution.
+ */
+export async function saveFreeAsset({
+  assetUrl,
+  spaceUrl,
+  outputDir,
+  mediaType,
+  maxBytes = 50 * 1024 * 1024,
+  fetchImpl = fetch
+}) {
+  if (!["image", "video"].includes(mediaType)) throw new Error("mediaType must be image or video.");
+  if (!outputDir || typeof outputDir !== "string") throw new Error("outputDir is required.");
+  const base = checkedSpaceUrl(spaceUrl);
+  const url = new URL(assetUrl);
+  if (url.protocol !== "https:" || url.origin !== base) throw new Error("Asset URL must come from the same HTTPS Hugging Face Space.");
+  const response = await fetchImpl(url.href);
+  if (!response.ok) throw new Error(`Asset download failed: HTTP ${response.status}`);
+  const contentType = (response.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+  const allowed = mediaType === "image" ? ["image/png", "image/jpeg", "image/webp"] : ["video/mp4", "video/webm"];
+  if (!allowed.includes(contentType)) throw new Error(`Unexpected ${mediaType} content type: ${contentType || "missing"}`);
+  const declaredSize = Number(response.headers.get("content-length") || 0);
+  if (declaredSize > maxBytes) throw new Error("Generated media exceeds the configured maximum size.");
+  const bytes = Buffer.from(await response.arrayBuffer());
+  if (!bytes.length || bytes.length > maxBytes) throw new Error("Generated media is empty or exceeds the configured maximum size.");
+  const extension = contentType === "image/png" ? ".png"
+    : contentType === "image/jpeg" ? ".jpg"
+      : contentType === "image/webp" ? ".webp"
+        : contentType === "video/mp4" ? ".mp4" : ".webm";
+  const directory = path.resolve(outputDir);
+  await mkdir(directory, { recursive: true, mode: 0o700 });
+  const filePath = path.join(directory, `${mediaType}-${Date.now()}-${randomUUID()}${extension}`);
+  await writeFile(filePath, bytes, { flag: "wx", mode: 0o600 });
+  return { filePath, bytes: bytes.length, contentType };
+}
