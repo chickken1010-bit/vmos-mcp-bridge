@@ -56,12 +56,34 @@ if (parsedOrigin.protocol !== "https:" || parsedOrigin.origin !== origin || pars
   process.exit(1);
 }
 
+function applyModelConfig(config) {
+  config.agents ??= {};
+  config.agents.defaults ??= {};
+  config.agents.defaults.model = { ...(config.agents.defaults.model || {}), primary: `${modelProvider}/${modelId}` };
+  config.plugins = modelProvider === "google"
+    ? { ...(config.plugins || {}), enabled: true, allow: ["google"], entries: { ...(config.plugins?.entries || {}), google: { ...(config.plugins?.entries?.google || {}), enabled: true } } }
+    : { ...(config.plugins || {}), enabled: true, allow: [] };
+  if (modelProvider !== "google") {
+    config.models ??= {};
+    config.models.mode = config.models.mode || "merge";
+    config.models.providers ??= {};
+    config.models.providers[modelProvider] = {
+      ...(config.models.providers[modelProvider] || {}),
+      baseUrl: modelBaseUrl,
+      apiKey: "${" + modelApiKeyEnv + "}",
+      api: "openai-completions",
+      models: [{ id: modelId, name: `${modelProvider} ${modelId}`, input: ["text"], reasoning: false, contextWindow: 131072, maxTokens: 8192 }]
+    };
+  }
+  return config;
+}
+
 const stateDir = process.env.OPENCLAW_STATE_DIR || path.join(os.homedir(), ".openclaw");
 fs.mkdirSync(stateDir, { recursive: true, mode: 0o700 });
 const configPath = process.env.OPENCLAW_CONFIG_PATH || path.join(stateDir, "openclaw.json");
 
 if (!fs.existsSync(configPath)) {
-  const config = {
+  const config = applyModelConfig({
     gateway: {
       mode: "local",
       bind: "lan",
@@ -72,33 +94,28 @@ if (!fs.existsSync(configPath)) {
     },
     agents: {
       defaults: {
-        model: { primary: `${modelProvider}/${modelId}` },
         maxConcurrent: 1,
         subagents: { maxConcurrent: 1, maxChildrenPerAgent: 1, maxSpawnDepth: 1 }
       }
     },
-    plugins: modelProvider === "google"
-      ? { enabled: true, allow: ["google"], entries: { google: { enabled: true } } }
-      : { enabled: true, allow: [] },
     tools: { swarm: { enabled: false } },
     cron: { enabled: false }
-  };
-  if (modelProvider !== "google") {
-    config.models = {
-      mode: "merge",
-      providers: {
-        [modelProvider]: {
-          baseUrl: modelBaseUrl,
-          apiKey: `\${${modelApiKeyEnv}}`,
-          api: "openai-completions",
-          models: [{ id: modelId, name: `${modelProvider} ${modelId}`, input: ["text"], reasoning: false, contextWindow: 131072, maxTokens: 8192 }]
-        }
-      }
-    };
-  }
+  });
   fs.writeFileSync(configPath, JSON.stringify(config, null, 2) + "\n", { mode: 0o600, flag: "wx" });
   console.log("Created first-run OpenClaw config with single-agent limits and an exact HTTPS origin allowlist.");
+} else {
+  let existingConfig;
+  try {
+    existingConfig = JSON.parse(fs.readFileSync(configPath, "utf8"));
+  } catch {
+    console.error("Existing OpenClaw config is not strict JSON; refusing to overwrite it while applying model settings.");
+    process.exit(1);
+  }
+  const updatedConfig = applyModelConfig(existingConfig);
+  fs.writeFileSync(configPath, JSON.stringify(updatedConfig, null, 2) + "\n", { mode: 0o600 });
+  fs.chmodSync(configPath, 0o600);
 }
+
 
 const cli = path.resolve("node_modules", ".bin", "openclaw");
 if (!fs.existsSync(cli)) {
