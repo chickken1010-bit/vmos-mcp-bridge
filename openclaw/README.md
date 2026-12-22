@@ -60,6 +60,9 @@ openclaw mcp doctor vmos --probe
 - [x] Existing MCP endpoint and tool names inspected in source.
 - [x] OpenClaw remote MCP connection recipe documented.
 - [x] Separate feature branch created so the production branch is untouched.
+- [x] Zero-dependency job validator and strict $0/draft-only job contract added.
+- [x] Sample job validated locally with Node.js 22.
+- [x] GitHub Actions check added for future branch pushes/PRs (no run was returned for the latest commit yet).
 - [ ] OpenClaw Gateway host provisioned (blocked by the no-cost / 512 MB RAM constraint on current Railway Free).
 - [ ] MCP authentication configured on an actual OpenClaw host and probe passed.
 - [ ] Content factory execution tools connected and tested.
