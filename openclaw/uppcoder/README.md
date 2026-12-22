@@ -54,6 +54,14 @@ The runtime selects `google/gemini-3.8-flash` and explicitly enables only the bu
 
 No API key is present in this repository. Until a valid free-tier key is configured in the host, Gateway startup may succeed but model requests cannot authenticate. Do not add billing as a workaround.
 
+### Automatic model selection and failover
+
+- If both `GEMINI_API_KEY` and `GROQ_API_KEY` exist, Gemini is primary and Groq GPT-OSS 120B is configured as the automatic fallback.
+- If only `GROQ_API_KEY` exists, the runtime automatically selects Groq as primary; it does not wait for a missing Gemini key.
+- If only `GEMINI_API_KEY` exists, Gemini remains primary with no Groq fallback.
+- If neither key exists, the Gateway can still pass its health check, but model requests cannot authenticate. Add one eligible free-tier key before treating agent tasks as ready.
+- OpenClaw retries temporary failures, then follows its configured model fallback chain. It does not silently switch to a paid model.
+
 ### Verified alternative: Groq Free API (when Gemini is unavailable)
 
 The Node runtime now supports an OpenAI-compatible provider selected entirely through environment variables. Groq is the preferred fallback because its official documentation confirms the OpenAI-compatible endpoint, a Free plan, and tool use on `openai/gpt-oss-120b`.
