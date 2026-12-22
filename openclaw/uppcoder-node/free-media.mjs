@@ -166,7 +166,7 @@ export async function saveFreeAsset({
   const base = checkedSpaceUrl(spaceUrl);
   const url = new URL(assetUrl);
   if (url.protocol !== "https:" || url.origin !== base) throw new Error("Asset URL must come from the same HTTPS Hugging Face Space.");
-  const response = await fetchImpl(url.href);
+  const response = await fetchImpl(url.href, { signal: AbortSignal.timeout(60_000) });
   if (!response.ok) throw new Error(`Asset download failed: HTTP ${response.status}`);
   const contentType = (response.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
   const allowed = mediaType === "image" ? ["image/png", "image/jpeg", "image/webp"] : ["video/mp4", "video/webm"];
