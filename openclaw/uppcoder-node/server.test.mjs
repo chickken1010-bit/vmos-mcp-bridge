@@ -1,27 +1,100 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawn } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
-const source = fs.readFileSync(new URL("./server.mjs", import.meta.url), "utf8");
+const here = path.dirname(fileURLToPath(import.meta.url));
+const server = path.join(here, "server.mjs");
+const token = "test-only-token-0123456789-abcdefghijklmnopqrstuvwxyz";
+const origin = "https://openclaw-test.example";
 
-test("runtime requires a long gateway token before starting", () => {
-  assert.match(source, /OPENCLAW_GATEWAY_TOKEN/);
-  assert.match(source, /token\.length < 32/);
+function launch(env = {}, cwd = os.tmpdir()) {
+  return spawn(process.execPath, [server], {
+    cwd,
+    env: { ...process.env, ...env },
+    stdio: ["ignore", "pipe", "pipe"]
+  });
+}
+function collect(child) {
+  return new Promise((resolve) => {
+    let stdout = "";
+    let stderr = "";
+    child.stdout.on("data", (chunk) => { stdout += chunk; });
+    child.stderr.on("data", (chunk) => { stderr += chunk; });
+    child.on("close", (code) => resolve({ code, stdout, stderr }));
+  });
+}
+
+test("runtime rejects missing or short gateway tokens", async () => {
+  const result = await collect(launch({ OPENCLAW_GATEWAY_TOKEN: "" }));
+  assert.notEqual(result.code, 0);
+  assert.match(result.stderr, /OPENCLAW_GATEWAY_TOKEN/);
 });
 
-test("runtime persists state and uses the platform port", () => {
-  assert.match(source, /OPENCLAW_STATE_DIR/);
-  assert.match(source, /process\.env\.PORT/);
-  assert.match(source, /openclaw\.json/);
+test("runtime rejects missing and unsafe Control UI origins", async () => {
+  for (const value of ["", "http://openclaw-test.example", "https://openclaw-test.example/path", "https://openclaw-test.example/"]) {
+    const result = await collect(launch({ OPENCLAW_GATEWAY_TOKEN: token, OPENCLAW_CONTROL_UI_ORIGIN: value }));
+    assert.notEqual(result.code, 0, `origin should be rejected: ${value}`);
+    assert.match(result.stderr, /OPENCLAW_CONTROL_UI_ORIGIN/);
+  }
 });
 
-test("runtime keeps one agent and disables optional background services", () => {
-  assert.match(source, /maxConcurrent: 1/);
-  assert.match(source, /plugins: \{ enabled: false \}/);
-  assert.match(source, /cron: \{ enabled: false \}/);
+test("runtime rejects invalid platform ports", async () => {
+  const result = await collect(launch({ PORT: "123abc", OPENCLAW_GATEWAY_TOKEN: token, OPENCLAW_CONTROL_UI_ORIGIN: origin }));
+  assert.notEqual(result.code, 0);
+  assert.match(result.stderr, /PORT/);
 });
 
-test("runtime never passes the gateway token as a process argument", () => {
-  assert.doesNotMatch(source, /\["--token",\s*token\]/);
-  assert.match(source, /OPENCLAW_GATEWAY_PORT/);
+test("runtime writes a protected first-run config and launches one authenticated Gateway", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "openclaw-runtime-test-"));
+  const cliDir = path.join(dir, "node_modules", ".bin");
+  const stateDir = path.join(dir, "persistent-state");
+  fs.mkdirSync(cliDir, { recursive: true });
+  const argsPath = path.join(dir, "args.json");
+  const fakeCli = path.join(cliDir, "openclaw");
+  fs.writeFileSync(fakeCli, `#!/usr/bin/env node
+import fs from "node:fs";
+fs.writeFileSync(process.env.TEST_ARGS_PATH, JSON.stringify({ args: process.argv.slice(2), token: process.env.OPENCLAW_GATEWAY_TOKEN }));
+setInterval(() => {}, 1000);
+`);
+  fs.chmodSync(fakeCli, 0o755);
+
+  const child = launch({
+    PORT: "18789",
+    OPENCLAW_GATEWAY_TOKEN: token,
+    OPENCLAW_CONTROL_UI_ORIGIN: origin,
+    OPENCLAW_STATE_DIR: stateDir,
+    TEST_ARGS_PATH: argsPath
+  }, dir);
+
+  try {
+    for (let attempt = 0; attempt < 40 && !fs.existsSync(argsPath); attempt++) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    assert.ok(fs.existsSync(argsPath), "fake OpenClaw CLI should launch");
+    const args = JSON.parse(fs.readFileSync(argsPath, "utf8"));
+    assert.ok(args.args.includes("gateway"));
+    assert.ok(args.args.includes("--auth"));
+    assert.ok(args.args.includes("token"));
+    assert.ok(!args.args.includes(token), "secret must not appear in process arguments");
+    assert.equal(args.token, token);
+
+    const configPath = path.join(stateDir, "openclaw.json");
+    const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
+    assert.equal(config.gateway.publicOrigin, origin);
+    assert.deepEqual(config.gateway.controlUi.allowedOrigins, [origin]);
+    assert.equal(config.gateway.auth.mode, "token");
+    assert.equal(config.agents.defaults.maxConcurrent, 1);
+    assert.equal(config.tools.swarm.enabled, false);
+    assert.equal(config.plugins.enabled, false);
+    assert.equal(config.cron.enabled, false);
+    assert.equal(fs.statSync(configPath).mode & 0o777, 0o600);
+  } finally {
+    child.kill("SIGTERM");
+    await collect(child);
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
