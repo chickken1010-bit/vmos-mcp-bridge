@@ -87,3 +87,15 @@ Updated: 2026-12-23
 - Created a separate `givemotion-eval` branch (does not touch main or the OpenClaw working branch) with a deterministic vertical video composition and GitHub Actions workflow to install Givemotion 0.1.9, check it, render a 5-second MP4, and verify the file with ffprobe. The workflow file is active but the GitHub App push did not create a run yet; execution remains unverified.
 - Givemotion is MIT-licensed, Node >=20, no runtime npm dependencies in its package manifest (only TypeScript dev dependencies). It is a deterministic HTML/CSS/JS-to-video engine, not a diffusion text-to-video generator. This is a promising zero-credit motion-graphics engine for explainers and shorts.
 - No Creative Claw credits were spent and no public content was published.
+
+
+## Free Qwen image generation and adapter (2026-12-23)
+
+- Successfully called the public Hugging Face Space `akhaliq/qwen-image-21-turbo-studio` without an API key or Hugging Face token.
+- Generated one 2048x2048 image in 23.8 seconds. The returned image is a public temporary Gradio file URL; it must be copied into persistent storage if used in the factory.
+- Added a reusable no-credit Gradio Space adapter: `openclaw/uppcoder-node/free-media.mjs`.
+- Added tests for request formatting, URL allowlisting, SSE parsing, and provider errors: `free-media.test.mjs`.
+- Updated the main CI to run all `*.test.mjs` files under the Uppcoder Node runtime.
+- The image-generation route is now an actual tested provider, unlike the earlier AI Horde candidate, which accepted a request but had a long queue (position >1,000).
+- No AI Horde kudos, Creative Claw credits, Hugging Face paid credits, or external payments were used.
+- Exact successful image result: https://akhaliq-qwen-image-21-turbo-studio.hf.space/gradio_api/file=/tmp/gradio/qwen_09580a3447083823.png
