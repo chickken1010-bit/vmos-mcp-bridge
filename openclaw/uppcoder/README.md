@@ -38,6 +38,19 @@ The repository includes a ready-to-run app under `openclaw/uppcoder-node/`. It u
 - `/healthz` is liveness only; use startup logs and authenticated Gateway checks for actual readiness.
 - No local LLM, paid API, image generation, video generation or public publishing is enabled by this deployment scaffold.
 
+## Free model option (text only)
+
+The runtime selects `google/gemini-3.8-flash` and allows only the bundled `google` provider plugin. This model has a standard Gemini API Free Tier with free input/output tokens when the Google project is eligible. The free tier is quota-limited, is not available to every project, and Google may use submitted prompts/responses to improve its products. Do not send passwords, private documents, or sensitive personal data through this tier. Check the project's actual limits in Google AI Studio before relying on it.
+
+- Create/check a key at https://aistudio.google.com/apikey and store it only as the Uppcoder secret `GEMINI_API_KEY`.
+- Confirm the project remains on the Free tier and do not link billing or enable paid usage.
+- The free tier does **not** include Google Search grounding for Gemini 3.8 Flash. Use ordinary web research outside Gemini; never enable a grounding tool that can incur charges.
+- The runtime's `plugins.allow: ["google"]` is a narrow allowlist so the model provider can load without opening every optional plugin.
+- OpenClaw provider guide: https://docs.openclaw.ai/providers/google
+- Official model pricing and free-tier terms: https://ai.google.dev/gemini-api/docs/pricing
+
+No API key is present in this repository. Until a valid free-tier key is configured in the host, Gateway startup may succeed but model requests cannot authenticate. Do not add billing as a workaround.
+
 ## Docker fallback
 
 `uppcoder/Dockerfile` remains available only if Uppcoder explicitly exposes custom Dockerfile deployment in the account dashboard. It uses the official prebuilt image; do not attempt a source build on the 2 GB Spark plan. The native Node stack above is preferred because Uppcoder documents bare Node runtimes and custom app processes directly.
