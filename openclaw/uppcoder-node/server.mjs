@@ -49,7 +49,7 @@ if (!fs.existsSync(configPath)) {
         subagents: { maxConcurrent: 1, maxChildrenPerAgent: 1, maxSpawnDepth: 1 }
       }
     },
-    plugins: { enabled: true, allow: ["google"] },
+    plugins: { enabled: true, allow: ["google"], entries: { google: { enabled: true } } },
     tools: { swarm: { enabled: false } },
     cron: { enabled: false }
   };
