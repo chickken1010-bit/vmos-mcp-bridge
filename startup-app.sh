@@ -14,7 +14,7 @@ export PORT="${APP_PORT:-${PORT:-8000}}"
 
 npm install --no-audit --no-fund
 
-if node -e 'const [a,b,c]=process.versions.node.split(".").map(Number); process.exit(a>26 || (a===26 && (b>15 || (b===15 && c>=1))) ? 0 : 1)'; then
+if [[ "${UPPCODER_FORCE_NODE_BOOTSTRAP:-0}" != "1" ]] && node -e 'const [a,b,c]=process.versions.node.split(".").map(Number); process.exit(a>26 || (a===26 && (b>15 || (b===15 && c>=1))) ? 0 : 1)'; then
   echo "Using host Node $(node --version)"
   exec npm start
 fi
