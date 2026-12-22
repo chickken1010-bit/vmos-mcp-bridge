@@ -249,3 +249,9 @@ Sources:
 - https://docs.openclaw.ai/tools/parallel-search
 - https://parallel.ai/mcp
 - https://github.com/parallel-web/search-mcp
+
+
+### AI Horde / higher-resolution LTX follow-up
+
+- AI Horde's anonymous 512×512 request was accepted but queued for a long time (position 1,088, later 86); the job eventually disappeared and the status endpoint returned `RequestNotFound`. The larger 768×768 request required 12.28 kudos and was rejected; no kudos were purchased. **Blacklist for production use** due unpredictable queue and expired jobs.
+- A second LTX request at 512×512 with texture enhancement failed without a usable MP4. Only the 256×256, 1.9-second sample is confirmed. Treat the free public LTX Space as best-effort low-resolution draft generation, not reliable high-resolution production.
