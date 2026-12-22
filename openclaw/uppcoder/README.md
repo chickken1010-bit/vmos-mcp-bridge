@@ -15,7 +15,7 @@ Uppcoder's official Spark plan currently advertises one app + one database, 2 GB
 
 ## Preferred deployment: native Node stack
 
-The repository includes a ready-to-run app under `openclaw/uppcoder-node/`. It uses Node 26.15.1, installs the published OpenClaw npm package, starts one Gateway process, persists state under the app user's home directory, and refuses to start without a strong gateway token and an exact HTTPS browser-origin allowlist.
+The repository includes a ready-to-run app under `openclaw/uppcoder-node/`. It uses Node 26.15.1, installs the pinned OpenClaw 2026.12.17 npm package, starts one Gateway process with a 1 GB V8 heap ceiling by default, persists state under the app user's home directory, and refuses to start without a strong gateway token and an exact HTTPS browser-origin allowlist.
 
 1. In Uppcoder, confirm the Spark plan is active. Do not buy extras or add paid compute.
 2. Create **Stacks → Create → Blank stack** and choose the bare **Node.js** runtime. Do not add PostgreSQL or another database; OpenClaw does not need one for this single-Gateway setup.
@@ -30,7 +30,7 @@ The repository includes a ready-to-run app under `openclaw/uppcoder-node/`. It u
 
 ## Runtime behavior
 
-- One Gateway process, one app, one agent task at a time.
+- One Gateway process, one app, one agent task at a time; child Node heap defaults to 1 GB unless the host explicitly supplies `NODE_OPTIONS`.
 - Gateway token is read from `OPENCLAW_GATEWAY_TOKEN`; it is never written into the generated config or passed as a process argument.
 - First boot creates `~/.openclaw/openclaw.json` with token auth, one-agent limits, plugins disabled, swarm disabled and cron disabled.
 - OpenClaw state is stored under `OPENCLAW_STATE_DIR` or `~/.openclaw`. Confirm Uppcoder retains the app user's home files across restarts before relying on it for long-term credentials/sessions.
