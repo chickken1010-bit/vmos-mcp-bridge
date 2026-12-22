@@ -11,7 +11,7 @@ ENV NODE_ENV=production \
 
 EXPOSE 18789
 
-# Install the official key-free DuckDuckGo search plugin into persistent OpenClaw extensions.
+# Install official key-free Parallel Search and DuckDuckGo fallback plugins.
 USER root
 RUN mkdir -p /home/node/.openclaw/extensions/duckduckgo && chown -R node:node /home/node/.openclaw
 USER node
