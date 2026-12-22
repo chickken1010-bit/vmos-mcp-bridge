@@ -255,3 +255,10 @@ Updated: 2026-12-23
 - Confirmed from current OpenClaw docs that the `parallel-free` provider is selected with `tools.web.search.provider` and uses its hosted Search MCP internally.
 - Generic MCP clients use `https://mcp.parallel.ai/mcp`; no direct URL is needed in the Gateway config.
 - The paid `parallel` provider is separate and requires `PARALLEL_API_KEY`; none is configured. The runtime only selects `parallel-free`.
+
+
+## Cohere trial key evaluation (2026-12-23)
+
+- Official Cohere docs confirm a free trial key is automatically issued on signup, limited to 1,000 API calls/month and 20 Chat requests/minute per model.
+- Trial keys are explicitly prohibited for production/commercial use. Added as evaluation-only, not integrated into the Content Factory provider chain.
+- Card requirement is not stated clearly in official docs; no account was created.
