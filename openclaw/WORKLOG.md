@@ -130,3 +130,14 @@ Updated: 2026-12-23
 - KmerHosting verified: 256 MB / 1 vCPU / 3 GB traffic, but requires three social posts and monthly renewals. Blacklisted.
 - GratisVPS remains the only verified no-card 2 GB KVM free VPS from this sweep; 1-year limit and automatic data deletion at expiry.
 - No VPS accounts were created and no paid resources were activated.
+
+
+## Free media integration completed (2026-12-23)
+
+- Added a CLI wrapper `openclaw/uppcoder-node/free-media-cli.mjs` for the verified public Qwen image and LTX video ZeroGPU providers.
+- Added `saveFreeAsset()` to download the temporary Space result into the persistent OpenClaw state directory (or `OPENCLAW_MEDIA_DIR`), using a same-origin HTTPS allowlist, MIME validation, size cap, private file permissions, and random filenames.
+- Added tests for secure storage, MIME rejection, cross-origin rejection, provider error handling, input bounds and Gradio SSE output.
+- Updated `openclaw/skills/content-factory/SKILL.md` with the zero-credit image/video workflow, retry limits, and explicit TTS limitations.
+- Updated `openclaw/README.md` with the new CLI, adapter and research document.
+- Main CI now tests all `*.test.mjs` files in the runtime directory. The most recent successful CI run after LTX adapter fixes was `51159875332`; the newest documentation/CLI commits have new runs still in progress at last poll.
+- Note: the Qwen image and LTX video outputs are temporary public Space files. The CLI copies them into local persistent state before returning success; do not rely on the remote URL after the copy.
