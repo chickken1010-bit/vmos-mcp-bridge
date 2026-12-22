@@ -262,3 +262,11 @@ Updated: 2026-12-23
 - Official Cohere docs confirm a free trial key is automatically issued on signup, limited to 1,000 API calls/month and 20 Chat requests/minute per model.
 - Trial keys are explicitly prohibited for production/commercial use. Added as evaluation-only, not integrated into the Content Factory provider chain.
 - Card requirement is not stated clearly in official docs; no account was created.
+
+
+## Givemotion skill added to the agent workspace
+
+- Copied the MIT-licensed Givemotion 0.1.9 skill and selected references (direction, review, vertical captions, kinetic type, shapes/motion graphics, media/audio, output) into `openclaw/skills/givemotion/`, preserving the upstream MIT license.
+- Because the Gateway already registers `openclaw/skills` via `skills.load.extraDirs`, the agent can now discover the Givemotion skill.
+- Updated the Content Factory skill to use Givemotion for deterministic motion graphics with one render worker, a persistent browser cache, and no auto-publishing. It uses `npx` on demand rather than adding a large renderer/browser to the Node dependency set.
+- If Chrome or FFmpeg cannot be installed safely on the host, use the free LTX short-video fallback; do not loop or spend paid credits.
