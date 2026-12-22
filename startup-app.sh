@@ -6,7 +6,7 @@ RUNTIME_DIR="$APP_ROOT/openclaw/uppcoder-node"
 
 # Keep the connected Uppcoder checkout current without destroying local edits.
 if [[ "${CI:-}" != "true" ]] && command -v git >/dev/null 2>&1 && git -C "$APP_ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-  if [[ -z "$(git -C "$APP_ROOT" status --porcelain)" ]]; then
+  if git -C "$APP_ROOT" diff --quiet && git -C "$APP_ROOT" diff --cached --quiet; then
     if git -C "$APP_ROOT" fetch --quiet origin openclaw-free-foundation &&
        git -C "$APP_ROOT" merge --ff-only --quiet FETCH_HEAD; then
       echo "Synchronized latest openclaw-free-foundation commit."
