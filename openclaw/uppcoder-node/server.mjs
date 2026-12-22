@@ -89,7 +89,7 @@ if (!fs.existsSync(configPath)) {
       providers: {
         [modelProvider]: {
           baseUrl: modelBaseUrl,
-          apiKey: `${${modelApiKeyEnv}}`,
+          apiKey: `\${${modelApiKeyEnv}}`,
           api: "openai-completions",
           models: [{ id: modelId, name: `${modelProvider} ${modelId}`, input: ["text"], reasoning: false, contextWindow: 131072, maxTokens: 8192 }]
         }
