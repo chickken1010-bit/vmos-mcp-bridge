@@ -101,10 +101,12 @@ function applyModelConfig(config) {
   config.plugins = {
     ...(config.plugins || {}),
     enabled: true,
-    allow: googleEnabled ? ["google"] : [],
-    entries: googleEnabled
-      ? { ...(config.plugins?.entries || {}), google: { ...(config.plugins?.entries?.google || {}), enabled: true } }
-      : (config.plugins?.entries || {})
+    allow: googleEnabled ? ["google", "duckduckgo"] : ["duckduckgo"],
+    entries: {
+      ...(config.plugins?.entries || {}),
+      ...(googleEnabled ? { google: { ...(config.plugins?.entries?.google || {}), enabled: true } } : {}),
+      duckduckgo: { ...(config.plugins?.entries?.duckduckgo || {}), enabled: true }
+    }
   };
   for (const provider of availableProviders) {
     if (provider === "google") continue;
@@ -122,6 +124,19 @@ function applyModelConfig(config) {
       delete config.models.providers[provider];
     }
   }
+  config.plugins.load ??= {};
+  const pluginPaths = Array.isArray(config.plugins.load.paths) ? config.plugins.load.paths : [];
+  const duckDuckGoPluginPath = path.join(runtimeDir, "node_modules", "@openclaw", "duckduckgo-plugin");
+  if (!pluginPaths.includes(duckDuckGoPluginPath)) pluginPaths.push(duckDuckGoPluginPath);
+  config.plugins.load.paths = pluginPaths;
+  config.tools ??= {};
+  config.tools.web ??= {};
+  config.tools.web.search = {
+    ...(config.tools.web.search || {}),
+    enabled: true,
+    provider: "duckduckgo",
+    maxResults: 5
+  };
   config.skills ??= {};
   config.skills.load ??= {};
   const extraDirs = Array.isArray(config.skills.load.extraDirs) ? config.skills.load.extraDirs : [];
