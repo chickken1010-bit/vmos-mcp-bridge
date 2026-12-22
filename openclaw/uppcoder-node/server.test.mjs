@@ -153,3 +153,49 @@ test("runtime rejects a custom provider when its API key is absent", async () =>
   assert.notEqual(result.code, 0);
   assert.match(result.stderr, /Missing model API credential/);
 });
+
+
+test("runtime switches an existing generated config when the provider env changes", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "openclaw-provider-switch-test-"));
+  const cliDir = path.join(dir, "node_modules", ".bin");
+  const stateDir = path.join(dir, "persistent-state");
+  fs.mkdirSync(cliDir, { recursive: true });
+  fs.mkdirSync(stateDir, { recursive: true });
+  const configPath = path.join(stateDir, "openclaw.json");
+  fs.writeFileSync(configPath, JSON.stringify({
+    gateway: { mode: "local", bind: "lan", port: 18789, publicOrigin: origin, auth: { mode: "token" }, controlUi: { allowedOrigins: [origin] } },
+    agents: { defaults: { model: { primary: "google/gemini-3.8-flash" }, maxConcurrent: 1 } },
+    plugins: { enabled: true, allow: ["google"], entries: { google: { enabled: true } } },
+    tools: { swarm: { enabled: false } },
+    cron: { enabled: false }
+  }));
+  const fakeCli = path.join(cliDir, "openclaw");
+  fs.writeFileSync(fakeCli, "#!/usr/bin/env node\\nsetInterval(() => {}, 1000);\\n");
+  fs.chmodSync(fakeCli, 0o755);
+  const child = launch({
+    PORT: "18789",
+    OPENCLAW_GATEWAY_TOKEN: token,
+    OPENCLAW_CONTROL_UI_ORIGIN: origin,
+    OPENCLAW_STATE_DIR: stateDir,
+    OPENCLAW_MODEL_PROVIDER: "groq",
+    OPENCLAW_MODEL_ID: "openai/gpt-oss-120b",
+    GROQ_API_KEY: "test-groq-key-not-real"
+  }, dir);
+  try {
+    for (let attempt = 0; attempt < 40; attempt++) {
+      const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
+      if (config.agents.defaults.model.primary.startsWith("groq/")) break;
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
+    assert.equal(config.gateway.mode, "local", "unrelated gateway config must be preserved");
+    assert.equal(config.tools.swarm.enabled, false, "safety settings must be preserved");
+    assert.equal(config.agents.defaults.model.primary, "groq/openai/gpt-oss-120b");
+    assert.equal(config.models.providers.groq.apiKey, "${GROQ_API_KEY}");
+    assert.deepEqual(config.plugins.allow, []);
+  } finally {
+    child.kill("SIGTERM");
+    await collect(child);
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
