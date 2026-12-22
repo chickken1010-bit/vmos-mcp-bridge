@@ -102,3 +102,54 @@ setInterval(() => {}, 1000);
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+
+test("runtime supports an OpenAI-compatible free-tier provider without exposing its key", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "openclaw-groq-test-"));
+  const cliDir = path.join(dir, "node_modules", ".bin");
+  const stateDir = path.join(dir, "persistent-state");
+  fs.mkdirSync(cliDir, { recursive: true });
+  const fakeCli = path.join(cliDir, "openclaw");
+  fs.writeFileSync(fakeCli, "#!/usr/bin/env node\\nsetInterval(() => {}, 1000);\\n");
+  fs.chmodSync(fakeCli, 0o755);
+  const child = launch({
+    PORT: "18789",
+    OPENCLAW_GATEWAY_TOKEN: token,
+    OPENCLAW_CONTROL_UI_ORIGIN: origin,
+    OPENCLAW_STATE_DIR: stateDir,
+    OPENCLAW_MODEL_PROVIDER: "groq",
+    OPENCLAW_MODEL_ID: "openai/gpt-oss-120b",
+    GROQ_API_KEY: "test-groq-key-not-real"
+  }, dir);
+  try {
+    const configPath = path.join(stateDir, "openclaw.json");
+    for (let attempt = 0; attempt < 40 && !fs.existsSync(configPath); attempt++) {
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+    assert.ok(fs.existsSync(configPath), "custom provider config should be created");
+    const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
+    assert.equal(config.agents.defaults.model.primary, "groq/openai/gpt-oss-120b");
+    assert.equal(config.models.providers.groq.baseUrl, "https://api.groq.com/openai/v1");
+    assert.equal(config.models.providers.groq.api, "openai-completions");
+    assert.equal(config.models.providers.groq.apiKey, "${GROQ_API_KEY}");
+    assert.equal(config.models.providers.groq.models[0].id, "openai/gpt-oss-120b");
+    assert.equal(JSON.stringify(config).includes("test-groq-key-not-real"), false);
+    assert.deepEqual(config.plugins.allow, []);
+  } finally {
+    child.kill("SIGTERM");
+    await collect(child);
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("runtime rejects a custom provider when its API key is absent", async () => {
+  const result = await collect(launch({
+    OPENCLAW_GATEWAY_TOKEN: token,
+    OPENCLAW_CONTROL_UI_ORIGIN: origin,
+    OPENCLAW_MODEL_PROVIDER: "groq",
+    OPENCLAW_MODEL_ID: "openai/gpt-oss-120b",
+    GROQ_API_KEY: ""
+  }));
+  assert.notEqual(result.code, 0);
+  assert.match(result.stderr, /Missing model API credential/);
+});
