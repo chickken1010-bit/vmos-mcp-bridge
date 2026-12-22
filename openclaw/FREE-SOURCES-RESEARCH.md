@@ -226,7 +226,7 @@ Sources: https://www.trustpilot.com/review/gratisvps.net ; https://gratisvps.net
 
 - GitHub Codespaces Free: personal Free accounts get 120 core-hours/month and 15 GB-month storage, no payment method required to start. A 2-core machine uses 2 core-hours per wall-clock hour; default idle stop is 30 minutes. If there is no valid payment method, usage is blocked at quota rather than billed. This is a good interactive development sandbox, not always-on hosting.
 - GitHub Actions: standard runners on public repositories are free and unlimited. Current ubuntu-latest runner is 4 vCPU, 16 GB RAM and 14 GB SSD. This is a strong free batch-compute environment for builds, tests and media renders. It is ephemeral and not a persistent VPS.
-- Added a Givemotion CI render job to test deterministic 5-second vertical MP4 output on a public standard runner, without media credits.
+- Added a Givemotion CI render job to test deterministic 5-second vertical MP4 output on a public standard runner, without media credits. The first real render passed: npm install, Chromium setup, composition check, MP4 render and ffprobe verification all succeeded. A short-lived 3-day artifact is now uploaded for the synthetic demo.
 - Security: because the repository is public, never put private user content, tokens, or secrets in workflow logs or uploaded artifacts.
 Sources:
 - https://docs.github.com/en/billing/concepts/product-billing/github-codespaces
@@ -306,3 +306,10 @@ Sources:
 
 - The first CI attempt used a third-party GGUF repository path that did not exist (HTTP 404). The correct public official repository is `ggml-org/Qwen3-0.6B-GGUF`, file `Qwen3-0.6B-Q4_0.gguf`, pinned to revision `afe8ad3577aa22500b3cd1c880f153b3b0e1cae8`, 428,970,080 bytes, SHA-256 `da2572f16c06133561ce56accaa822216f2391ef4d37fba427801cd6736417d4`.
 - The OpenClaw core package is now pinned to 2026.12.18 because the official Parallel plugin 2026.12.18 declares peer requirement `openclaw >=2026.12.18`. This is a patch-level alignment, not a change to main.
+
+
+### Givemotion render verification
+
+- First real CI render succeeded on a public GitHub runner: installed Givemotion 0.1.9, installed its rendering browser, validated the HTML/CSS composition, rendered a five-second vertical MP4, and verified the MP4 with ffprobe.
+- No paid generation credits, external media API, or private assets were used. This is deterministic motion graphics, not text-to-video diffusion.
+- CI uploads the synthetic demo as a 3-day artifact so it can be inspected. Do not upload private content to public-repo artifacts.
