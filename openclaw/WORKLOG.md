@@ -173,3 +173,12 @@ Updated: 2026-12-23
 - Added a deterministic 5-second vertical Givemotion test composition to the active working branch and a CI job to install Givemotion, check the composition, render an MP4 and verify its metadata. It uses only the public GitHub runner and no media credits.
 - The separate `givemotion-eval` branch remains an isolated prototype; the active working branch now contains the same evaluation assets and workflow.
 - Public repository caution: never write private content, credentials or tokens into Actions logs/artifacts.
+
+
+## No-billing Google Search safeguard (2026-12-23)
+
+- OpenClaw's Google plugin includes Google Search grounding. Official OpenClaw docs and Google's developer guidance confirm Gemini 3+ grounding through the Gemini API is not free on the Free API tier and can incur per-query charges.
+- Google also confirms Gemini API Free Tier eligibility is account/project-dependent; not all projects qualify. Gemini 3.8 Flash free-tier users report low request limits and transient 503/timeouts.
+- Added the official `@openclaw/duckduckgo-plugin@2026.12.17` dependency (zero dependencies) and configured `tools.web.search.provider = "duckduckgo"`.
+- Added plugin path, allowlist and enabled entry to runtime config; the Docker example installs the same pinned plugin. CI validates the exact DuckDuckGo route.
+- DuckDuckGo is free and keyless but experimental HTML scraping; if blocked, do not silently fall back to Gemini grounding.
