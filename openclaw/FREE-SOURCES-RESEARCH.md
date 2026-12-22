@@ -66,7 +66,7 @@ Important limitations:
 - Public Spaces can pause, change API schemas, hit queues, or disappear. Pin the Space ID/revision, discover `/gradio_api/info` and `/config`, and use the queue API with bounded polling.
 - Do not assume a public demo is a stable production API. Use only within the free quota; never buy over-quota GPU time.
 
-### Local open-source pipeline
+**Live video test passed:** the public Space `deeprat/LTX-Video-ZeroGPU-Optimized` accepted an anonymous 2-second, 256×256 text-to-video request through `/gradio_api/call/text_to_video` and returned a playable MP4 file URL. The output container was verified as `video/mp4`, 5,505 bytes, 256×256, 1.9 seconds, 57 frames. No token or paid credits were used. The public Space uses LTX Video 0.9.8 13B Distilled. The exact output URL is `https://deeprat-ltx-video-zerogpu-optimized.hf.space/gradio_api/file=/tmp/gradio/4f7d991cd5707094a66cdf104b4dde7e657a1aabffa97848f44c99624541070d/output_97800.mp4`.\n\nA reusable `generateFreeSpaceVideo()` adapter and tests were added to `free-media.mjs` / `free-media.test.mjs`. It uses a 256px default, 2-second default, strict input bounds, HTTPS-only Space host validation, and a bounded timeout. The main CI tests the adapter.\n\n### Local open-source pipeline
 
 - ComfyUI: https://github.com/comfy-org/ComfyUI
 - LTX-Video official code: https://github.com/Lightricks/LTX-Video
@@ -164,3 +164,13 @@ GitHub metadata and source manifests were checked, not just project marketing cl
   - `openclaw/uppcoder-node/free-media.test.mjs`
 - The helper is deliberately limited to public HTTPS `.hf.space` hosts, handles Gradio's SSE completion format, uses a bounded timeout, and reports provider quota/errors. Its returned file URL is temporary and must be copied to persistent storage promptly by the caller.
 - The CI workflow now runs both server and free-media tests.
+
+
+## Confirmed no-credit video generation integration
+
+- Live anonymous text-to-video test passed on `deeprat/LTX-Video-ZeroGPU-Optimized`.
+- Generated a 256×256, 1.9-second MP4 (57 frames) with LTX Video 0.9.8 13B Distilled; output size 5,505 bytes, HTTP video/mp4.
+- No HF token, account token, paid GPU credits, Creative Claw credits, or external payment was used.
+- The MP4 URL is temporary and must be copied into persistent storage when used in production.
+- Reusable adapter: `generateFreeSpaceVideo()` in `openclaw/uppcoder-node/free-media.mjs`; automated tests cover parameter ordering, bounds, result parsing, and quota errors.
+- Other public spaces checked in the same sweep: LTX 2.3 Turbo and Wan 2.2 were paused (HTTP 503), so they are excluded from the active list for now.
