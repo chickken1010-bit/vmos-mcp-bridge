@@ -114,7 +114,7 @@ jobs:
           test "$(stat -c%s /tmp/qwen3-0.6b-q4km.gguf)" -gt 400000000
       - name: Start llama.cpp under a 1.2 GB / 1 CPU limit
         run: |
-          docker run -d --name qwen-local --memory=1200m --memory-swap=1200m --cpus=1 -p 8080:8080 -v /tmp:/models ghcr.io/ggml-org/llama.cpp:server -m /models/qwen3-0.6b-q4km.gguf -c 2048 --threads 1 --threads-batch 1 --parallel 1 --host 0.0.0.0 --port 8080
+          docker run -d --name qwen-local --memory=1200m --memory-swap=1200m --cpus=1 -p 8080:8080 -v /tmp:/models ghcr.io/ggml-org/llama.cpp:server -m /models/qwen3-0.6b-q4km.gguf -c 2048 --threads 1 --threads-batch 1 --parallel 1 --batch-size 128 --ubatch-size 128 --host 0.0.0.0 --port 8080
       - name: Wait for local model and test OpenAI-compatible completion
         run: |
           ready=0
