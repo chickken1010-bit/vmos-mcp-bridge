@@ -156,3 +156,11 @@ Updated: 2026-12-23
 - The Gateway bootstrap now adds the repository's `openclaw/skills` directory to `skills.load.extraDirs` while preserving existing configured extra directories.
 - Added a runtime test that verifies the exact absolute skills path is present in the generated config.
 - This closes the gap between the skill stored in GitHub and the skill the running agent can actually discover.
+
+
+## GratisVPS risk reclassification (2026-12-23)
+
+- The advertised 2 GB / no-card plan looked promising, but a reputation check found Trustpilot 1.8/5 from 18 reviews, 94% one-star, with multiple recent reports of signup blocks or no server delivered.
+- The provider's own terms also state no uptime guarantee/support commitment and automatic deletion at expiry.
+- Reclassified GratisVPS from temporary candidate to **blacklist / do not register**. No account, email, or project data was submitted.
+- Wispbyte remains a legitimate small-service candidate based on its current operator details and 4.5/5 Trustpilot profile, but its 512 MB limit is not enough for the OpenClaw Gateway.
