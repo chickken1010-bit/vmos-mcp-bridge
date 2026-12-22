@@ -206,3 +206,10 @@ Updated: 2026-12-23
 - Added `generatePollinationsClassicImage()` to the free-media adapter. CLI now tries Qwen ZeroGPU first and falls back once to Pollinations Classic if Qwen fails.
 - `saveFreeAsset()` now allowlists the exact Pollinations image origin in addition to public Hugging Face Space origins, and tests cover both.
 - Important: the new Pollinations API for text/audio/video requires an API key and positive Quest/paid balance. The legacy keyless text endpoint is retired. Only the Classic image endpoint is accepted as no-credit.
+
+
+## Additional LLM billing sweep (2026-12-23)
+
+- SambaNova official rate-limit docs claim a no-card Free Tier (20 RPM / 20 RPD / 200k TPD per model), but the official plans page says a payment method and credit purchase are required before first inference. Marked unverified and not integrated until the conflict is resolved. No account or card added.
+- Together AI official support confirms no free trial and a minimum $5 credit purchase before API access. Blacklisted.
+- NVIDIA NIM hosted preview APIs offer trial credits (up to 5,000 on new accounts), but this is a credit-based evaluation offer rather than a permanent no-credit plan. Blacklisted under the project rule.
