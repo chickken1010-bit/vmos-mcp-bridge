@@ -7,6 +7,34 @@ const portValue = process.env.PORT ?? process.env.OPENCLAW_GATEWAY_PORT ?? "1878
 const port = Number(portValue);
 const token = process.env.OPENCLAW_GATEWAY_TOKEN;
 const origin = process.env.OPENCLAW_CONTROL_UI_ORIGIN;
+const modelProvider = process.env.OPENCLAW_MODEL_PROVIDER || "google";
+const modelId = process.env.OPENCLAW_MODEL_ID || "gemini-3.8-flash";
+const modelApiKeyEnv = process.env.OPENCLAW_MODEL_API_KEY_ENV ||
+  ({ groq: "GROQ_API_KEY", openrouter: "OPENROUTER_API_KEY" }[modelProvider] ||
+    `${modelProvider.toUpperCase().replace(/[^A-Z0-9_]/g, "_")}_API_KEY`);
+const modelBaseUrl = process.env.OPENCLAW_MODEL_BASE_URL ||
+  ({ groq: "https://api.groq.com/openai/v1", openrouter: "https://openrouter.ai/api/v1" }[modelProvider]);
+
+if (!/^[a-z][a-z0-9_-]{0,63}$/i.test(modelProvider) || !/^[A-Za-z0-9_]{1,80}$/.test(modelApiKeyEnv)) {
+  console.error("OPENCLAW_MODEL_PROVIDER or OPENCLAW_MODEL_API_KEY_ENV is invalid.");
+  process.exit(1);
+}
+if (!modelId || modelId.length > 200) {
+  console.error("OPENCLAW_MODEL_ID must be a non-empty model identifier under 200 characters.");
+  process.exit(1);
+}
+if (modelProvider !== "google") {
+  let parsedModelUrl;
+  try { parsedModelUrl = new URL(modelBaseUrl); } catch {}
+  if (!parsedModelUrl || parsedModelUrl.protocol !== "https:" || parsedModelUrl.username || parsedModelUrl.password) {
+    console.error("A non-Google model requires OPENCLAW_MODEL_BASE_URL to be an HTTPS URL.");
+    process.exit(1);
+  }
+  if (!process.env[modelApiKeyEnv]) {
+    console.error(`Missing model API credential in environment variable ${modelApiKeyEnv}.`);
+    process.exit(1);
+  }
+}
 
 if (!Number.isInteger(port) || port < 1 || port > 65535) {
   console.error("PORT must be a valid TCP port.");
@@ -44,15 +72,30 @@ if (!fs.existsSync(configPath)) {
     },
     agents: {
       defaults: {
-        model: { primary: "google/gemini-3.8-flash" },
+        model: { primary: `${modelProvider}/${modelId}` },
         maxConcurrent: 1,
         subagents: { maxConcurrent: 1, maxChildrenPerAgent: 1, maxSpawnDepth: 1 }
       }
     },
-    plugins: { enabled: true, allow: ["google"], entries: { google: { enabled: true } } },
+    plugins: modelProvider === "google"
+      ? { enabled: true, allow: ["google"], entries: { google: { enabled: true } } }
+      : { enabled: true, allow: [] },
     tools: { swarm: { enabled: false } },
     cron: { enabled: false }
   };
+  if (modelProvider !== "google") {
+    config.models = {
+      mode: "merge",
+      providers: {
+        [modelProvider]: {
+          baseUrl: modelBaseUrl,
+          apiKey: `${${modelApiKeyEnv}}`,
+          api: "openai-completions",
+          models: [{ id: modelId, name: `${modelProvider} ${modelId}`, input: ["text"], reasoning: false, contextWindow: 131072, maxTokens: 8192 }]
+        }
+      }
+    };
+  }
   fs.writeFileSync(configPath, JSON.stringify(config, null, 2) + "\n", { mode: 0o600, flag: "wx" });
   console.log("Created first-run OpenClaw config with single-agent limits and an exact HTTPS origin allowlist.");
 }
