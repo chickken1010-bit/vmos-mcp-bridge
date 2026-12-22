@@ -4,6 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { generateFreeSpaceImage, DEFAULT_FREE_IMAGE_SPACE, generateFreeSpaceVideo, DEFAULT_FREE_VIDEO_SPACE, saveFreeAsset } from "./free-media.mjs";
+import { runFreeMediaCommand } from "./free-media-cli.mjs";
 
 test("free Space helper submits a prompt and extracts the completed image URL", async () => {
   const calls = [];
@@ -123,4 +124,11 @@ test("saveFreeAsset rejects cross-origin URLs and unexpected media types", async
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
+});
+
+
+test("free media CLI rejects missing or unsupported commands without contacting a provider", async () => {
+  await assert.rejects(runFreeMediaCommand([]), /Usage:/);
+  await assert.rejects(runFreeMediaCommand(["audio", "test"]), /Usage:/);
+  await assert.rejects(runFreeMediaCommand(["image"]), /Usage:/);
 });
