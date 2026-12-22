@@ -24,6 +24,8 @@ jobs:
           node-version: "22"
       - name: Validate sample job
         run: node openclaw/validate-job.mjs openclaw/examples/sample-job.json
+      - name: Run validator positive and negative tests
+        run: node openclaw/test-validator.mjs
       - name: Validate all JSON configs
         run: |
           node -e "for (const f of ['openclaw/content-job.schema.json','openclaw/uppcoder/openclaw.example.json']) JSON.parse(require('node:fs').readFileSync(f,'utf8'))"
