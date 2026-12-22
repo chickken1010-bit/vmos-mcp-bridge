@@ -51,6 +51,31 @@ The runtime selects `google/gemini-3.8-flash` and explicitly enables only the bu
 
 No API key is present in this repository. Until a valid free-tier key is configured in the host, Gateway startup may succeed but model requests cannot authenticate. Do not add billing as a workaround.
 
+### Verified alternative: Groq Free API (when Gemini is unavailable)
+
+The Node runtime now supports an OpenAI-compatible provider selected entirely through environment variables. Groq is the preferred fallback because its official documentation confirms the OpenAI-compatible endpoint, a Free plan, and tool use on `openai/gpt-oss-120b`.
+
+Set these Uppcoder secrets/variables together (never commit the key):
+
+- `OPENCLAW_MODEL_PROVIDER=groq`
+- `OPENCLAW_MODEL_ID=openai/gpt-oss-120b`
+- `GROQ_API_KEY` = key created in the user's Groq Console
+- The runtime defaults `OPENCLAW_MODEL_BASE_URL` to `https://api.groq.com/openai/v1`; no override is needed.
+- Optional: `OPENCLAW_MODEL_API_KEY_ENV=GROQ_API_KEY` (this is the environment-variable *name*, not the secret).
+
+Groq currently documents Free-plan base limits for this model of 10 requests/minute, 100 requests/day, 8,000 tokens/minute and 200,000 tokens/day. Limits are organization-specific and can change; confirm the live account Limits page before workload planning. Groq's model page lists tool use and a 131,072-token context window. Free plan only: do not upgrade to Developer, add payment details, or enable metered usage.
+
+If using OpenRouter instead, set `OPENCLAW_MODEL_PROVIDER=openrouter`, `OPENCLAW_MODEL_ID=openrouter/free`, and the `OPENROUTER_API_KEY` secret. OpenRouter documents 50 free-model requests/day and 20/minute without purchased credits. It is a secondary fallback, not the default.
+
+References:
+- OpenClaw custom provider configuration: https://docs.openclaw.ai/gateway/config-tools/custom-providers
+- Groq OpenAI compatibility: https://console.groq.com/docs/openai
+- Groq tool-use model support: https://console.groq.com/docs/tool-use/overview
+- Groq Free-plan rate limits: https://console.groq.com/docs/rate-limits
+- OpenRouter free models and limits: https://openrouter.ai/collections/free-models
+
+The assistant cannot mint a provider key from a public repository. A key must be created under an authenticated provider account, then stored as a host secret. No key has been generated, copied, or committed by this change.
+
 ## Docker fallback
 
 `uppcoder/Dockerfile` remains available only if Uppcoder explicitly exposes custom Dockerfile deployment in the account dashboard. It uses the official prebuilt image; do not attempt a source build on the 2 GB Spark plan. The native Node stack above is preferred because Uppcoder documents bare Node runtimes and custom app processes directly.
