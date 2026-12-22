@@ -191,3 +191,9 @@ Updated: 2026-12-23
 - Kept official `@openclaw/duckduckgo-plugin@2026.12.17` installed as a manual free fallback if Parallel rate-limits.
 - Updated runtime allowlist, plugin load paths, Docker image and example config; updated tests and CI to verify both providers are discoverable.
 - No Parallel API key, OAuth login or paid account was configured. Queries/URLs are sent to Parallel's hosted service, so private content and secrets must not be included.
+
+
+## Media queue / quality follow-up (2026-12-23)
+
+- AI Horde anonymous image job remained queued for many minutes (position 1,088, later 86), then expired from the service; status returned `RequestNotFound`. The larger request needed 12.28 kudos. No kudos purchased. Marked as production blacklist.
+- One attempt to increase LTX video resolution to 512×512 with texture enhancement failed and returned no usable MP4. The only confirmed free LTX output remains the 256×256, 1.9-second test clip. The adapter's default stays at this conservative size; no automatic paid fallback.
