@@ -16,8 +16,7 @@ function run(value, raw = false) {
   return spawnSync(process.execPath, [validator, file], { encoding: "utf8" });
 }
 function rejects(value, message) {
-  const result = run(value);
-  assert.notEqual(result.status, 0, message);
+  assert.notEqual(run(value).status, 0, message);
 }
 try {
   assert.equal(run(sample).status, 0, "sample job should pass");
@@ -28,7 +27,7 @@ try {
   rejects({ ...sample, constraints: { ...sample.constraints, max_retries_per_step: 3 } }, "retry count above limit must fail");
   rejects({ ...sample, constraints: { ...sample.constraints, platform: "unknown" } }, "unknown platform must fail");
   rejects({ ...sample, constraints: { ...sample.constraints, duration_seconds: 181 } }, "duration above limit must fail");
-  rejects({ ...sample, constraints: { ...sample.constraints, language: 41 * "x" } }, "long language must fail");
+  rejects({ ...sample, constraints: { ...sample.constraints, language: "x".repeat(41) } }, "long language must fail");
   rejects({ ...sample, extra: true }, "unknown top-level field must fail");
   assert.notEqual(run("{broken", true).status, 0, "malformed JSON must fail");
   console.log("Validator tests passed: 10 negative cases + 1 positive case.");
