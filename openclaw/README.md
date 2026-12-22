@@ -2,7 +2,7 @@
 
 This folder contains the zero-cost Content Factory foundation and deployment targets. The production branch `main` remains untouched.
 
-## Current architecture
+Execution log: [openclaw/WORKLOG.md](./WORKLOG.md).\n\n## Current architecture
 
 - ChatGPT: planning, task definition and human review.
 - OpenClaw: independent execution Gateway; VMOS is not required.
