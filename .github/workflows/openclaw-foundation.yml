@@ -48,7 +48,7 @@ jobs:
           echo "Gateway failed to become healthy within 90 seconds."
           exit 1
       - name: Test Uppcoder Node runtime safeguards
-        run: node --test openclaw/uppcoder-node/server.test.mjs
+        run: node --test openclaw/uppcoder-node/*.test.mjs
       - name: Boot and validate the Groq-compatible fallback through Uppcoder's startup hook
         run: |
           tmp=$(mktemp -d)
