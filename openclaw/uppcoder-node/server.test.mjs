@@ -139,7 +139,9 @@ test("runtime supports an OpenAI-compatible free-tier provider without exposing 
     assert.equal(config.models.providers.groq.apiKey, "${GROQ_API_KEY}");
     assert.equal(config.models.providers.groq.models[0].id, "openai/gpt-oss-120b");
     assert.equal(JSON.stringify(config).includes("test-groq-key-not-real"), false);
-    assert.deepEqual(config.plugins.allow, []);
+    assert.deepEqual(config.plugins.allow, ["duckduckgo"]);
+    assert.equal(config.plugins.entries.duckduckgo.enabled, true);
+    assert.equal(config.tools.web.search.provider, "duckduckgo");
   } finally {
     child.kill("SIGTERM");
     await collect(child);
@@ -197,7 +199,9 @@ test("runtime switches an existing generated config when the provider env change
     assert.equal(config.tools.swarm.enabled, false, "safety settings must be preserved");
     assert.equal(config.agents.defaults.model.primary, "groq/openai/gpt-oss-120b");
     assert.equal(config.models.providers.groq.apiKey, "${GROQ_API_KEY}");
-    assert.deepEqual(config.plugins.allow, []);
+    assert.deepEqual(config.plugins.allow, ["duckduckgo"]);
+    assert.equal(config.plugins.entries.duckduckgo.enabled, true);
+    assert.equal(config.tools.web.search.provider, "duckduckgo");
   } finally {
     child.kill("SIGTERM");
     await collect(child);
