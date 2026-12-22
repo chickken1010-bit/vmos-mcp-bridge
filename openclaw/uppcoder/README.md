@@ -15,7 +15,7 @@ Uppcoder's official Spark plan currently advertises one app + one database, 2 GB
 
 ## Preferred deployment: native Node stack
 
-The repository includes a ready-to-run app under `openclaw/uppcoder-node/`. It uses Node 26.15.1, installs the published OpenClaw npm package, starts one Gateway process, persists state under the app user's home directory, and refuses to start without a strong gateway token.
+The repository includes a ready-to-run app under `openclaw/uppcoder-node/`. It uses Node 26.15.1, installs the published OpenClaw npm package, starts one Gateway process, persists state under the app user's home directory, and refuses to start without a strong gateway token and an exact HTTPS browser-origin allowlist.
 
 1. In Uppcoder, confirm the Spark plan is active. Do not buy extras or add paid compute.
 2. Create **Stacks → Create → Blank stack** and choose the bare **Node.js** runtime. Do not add PostgreSQL or another database; OpenClaw does not need one for this single-Gateway setup.
@@ -23,7 +23,7 @@ The repository includes a ready-to-run app under `openclaw/uppcoder-node/`. It u
 4. Ensure the runtime is Node `26.15.1` or newer. The `.nvmrc` and `engines` fields pin the intended runtime.
 5. Configure the build/install step as `npm install` and the process/start command as `npm start`. The app listens on the platform-provided `PORT`.
 6. Add `OPENCLAW_GATEWAY_TOKEN` as a provider secret with a cryptographically random value of at least 32 characters. Never commit it, place it in a file, or paste it into GitHub.
-7. Set `OPENCLAW_CONTROL_UI_ORIGIN` to the exact HTTPS origin assigned to the app (for example, `https://your-app.example`, with no path or trailing slash). This lets the Control UI enforce the expected browser origin.
+7. Set `OPENCLAW_CONTROL_UI_ORIGIN` to the exact HTTPS origin assigned to the app (for example, `https://your-app.example`, with no path, query, or trailing slash). The runtime refuses to start if this value is missing, non-HTTPS, or not a bare origin. Set it before the first start so the generated config contains both `gateway.publicOrigin` and an exact `gateway.controlUi.allowedOrigins` entry.
 8. Keep the app private while configuring it. After confirming token authentication and the exact origin, make the app reachable only as needed to access the Control UI. Do not disable Gateway authentication.
 9. Deploy and inspect logs. Confirm `GET /healthz` returns HTTP 200, then open the HTTPS app URL and authenticate using the Gateway token. A healthy HTTP listener alone does not prove the model provider works.
 10. Configure a model provider only after confirming a genuinely free, permitted option or obtaining explicit approval for any metered API. Hosting is free; model inference is not automatically free.
@@ -34,7 +34,7 @@ The repository includes a ready-to-run app under `openclaw/uppcoder-node/`. It u
 - Gateway token is read from `OPENCLAW_GATEWAY_TOKEN`; it is never written into the generated config or passed as a process argument.
 - First boot creates `~/.openclaw/openclaw.json` with token auth, one-agent limits, plugins disabled, swarm disabled and cron disabled.
 - OpenClaw state is stored under `OPENCLAW_STATE_DIR` or `~/.openclaw`. Confirm Uppcoder retains the app user's home files across restarts before relying on it for long-term credentials/sessions.
-- The Control UI origin is restricted to `OPENCLAW_CONTROL_UI_ORIGIN` when supplied.
+- Startup requires `OPENCLAW_CONTROL_UI_ORIGIN`; the generated config pins both `gateway.publicOrigin` and `gateway.controlUi.allowedOrigins` to that exact HTTPS origin.
 - `/healthz` is liveness only; use startup logs and authenticated Gateway checks for actual readiness.
 - No local LLM, paid API, image generation, video generation or public publishing is enabled by this deployment scaffold.
 
@@ -60,7 +60,7 @@ The repository includes a ready-to-run app under `openclaw/uppcoder-node/`. It u
 - [ ] Node 26.15.1+ runtime verified.
 - [ ] `npm install` and `npm start` configured.
 - [ ] Gateway token stored as provider secret.
-- [ ] Exact HTTPS origin configured.
+- [ ] Exact HTTPS origin configured before first start.
 - [ ] State persistence across restart verified.
 - [ ] `/healthz` returns 200 and Gateway remains online.
 - [ ] Control UI login succeeds.
