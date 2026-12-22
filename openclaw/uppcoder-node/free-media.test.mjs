@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { generateFreeSpaceImage, DEFAULT_FREE_IMAGE_SPACE, generateFreeSpaceVideo, DEFAULT_FREE_VIDEO_SPACE, saveFreeAsset } from "./free-media.mjs";
+import { generateFreeSpaceImage, DEFAULT_FREE_IMAGE_SPACE, generateFreeSpaceVideo, DEFAULT_FREE_VIDEO_SPACE, generatePollinationsClassicImage, saveFreeAsset } from "./free-media.mjs";
 import { runFreeMediaCommand } from "./free-media-cli.mjs";
 
 test("free Space helper submits a prompt and extracts the completed image URL", async () => {
@@ -131,4 +131,44 @@ test("free media CLI rejects missing or unsupported commands without contacting 
   await assert.rejects(runFreeMediaCommand([]), /Usage:/);
   await assert.rejects(runFreeMediaCommand(["audio", "test"]), /Usage:/);
   await assert.rejects(runFreeMediaCommand(["image"]), /Usage:/);
+});
+
+
+test("Pollinations Classic helper uses the no-key image host and enforces its 768px limit", async () => {
+  let requested;
+  const result = await generatePollinationsClassicImage({
+    prompt: "test art",
+    width: 768,
+    height: 768,
+    seed: 42,
+    fetchImpl: async (url) => {
+      requested = new URL(url);
+      return new Response(new Uint8Array([255, 216, 255]), { status: 200, headers: { "content-type": "image/jpeg" } });
+    }
+  });
+  assert.equal(requested.origin, "https://image.pollinations.ai");
+  assert.equal(requested.searchParams.get("width"), "768");
+  assert.equal(requested.searchParams.get("height"), "768");
+  assert.equal(requested.searchParams.get("seed"), "42");
+  assert.equal(result.provider, "pollinations-classic");
+  assert.equal(result.metadata.noKey, true);
+  await assert.rejects(generatePollinationsClassicImage({ prompt: "x", width: 1024, fetchImpl: async () => { throw new Error("must not fetch"); } }), /256 to 768/);
+});
+
+test("saveFreeAsset accepts the exact Pollinations Classic image origin", async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "pollinations-save-"));
+  try {
+    const saved = await saveFreeAsset({
+      assetUrl: "https://image.pollinations.ai/prompt/test",
+      spaceUrl: "https://image.pollinations.ai",
+      outputDir: dir,
+      mediaType: "image",
+      fetchImpl: async () => new Response(new Uint8Array([255, 216, 255]), { status: 200, headers: { "content-type": "image/jpeg", "content-length": "3" } })
+    });
+    assert.equal(saved.contentType, "image/jpeg");
+    assert.equal(saved.bytes, 3);
+    assert.ok(saved.filePath.endsWith(".jpg"));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
 });
