@@ -66,6 +66,7 @@ const child = spawn(cli, ["gateway", "--bind", "lan", "--port", String(port), "-
   stdio: "inherit",
   env: {
     ...process.env,
+    NODE_OPTIONS: process.env.NODE_OPTIONS || "--max-old-space-size=1024",
     OPENCLAW_GATEWAY_PORT: String(port),
     OPENCLAW_STATE_DIR: stateDir,
     OPENCLAW_CONFIG_PATH: configPath
