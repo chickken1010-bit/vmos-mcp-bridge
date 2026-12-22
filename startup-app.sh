@@ -4,6 +4,20 @@ set -euo pipefail
 APP_ROOT="${APP_DIR:-/home/uppcoder/app}"
 RUNTIME_DIR="$APP_ROOT/openclaw/uppcoder-node"
 
+# Keep the connected Uppcoder checkout current without destroying local edits.
+if [[ "${CI:-}" != "true" ]] && command -v git >/dev/null 2>&1 && git -C "$APP_ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  if [[ -z "$(git -C "$APP_ROOT" status --porcelain)" ]]; then
+    if git -C "$APP_ROOT" fetch --quiet origin openclaw-free-foundation &&
+       git -C "$APP_ROOT" merge --ff-only --quiet FETCH_HEAD; then
+      echo "Synchronized latest openclaw-free-foundation commit."
+    else
+      echo "WARN: Git sync unavailable; starting the existing checkout." >&2
+    fi
+  else
+    echo "WARN: Local app changes detected; skipping Git sync to preserve them." >&2
+  fi
+fi
+
 if [[ ! -f "$RUNTIME_DIR/package.json" || ! -f "$RUNTIME_DIR/server.mjs" ]]; then
   echo "OpenClaw runtime not found at $RUNTIME_DIR" >&2
   exit 1
