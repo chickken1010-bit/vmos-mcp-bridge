@@ -248,3 +248,10 @@ Updated: 2026-12-23
 - Found `edge-tts` 7.3.1, an open-source client for Microsoft Edge Read Aloud WebSocket. It supports Vietnamese voices `vi-VN-HoaiMyNeural` and `vi-VN-NamMinhNeural`, with no API key or Azure account.
 - This is an unofficial client, not a supported public Microsoft API. No guaranteed quota/SLA; provider may throttle/change. Commercial-use rights must be checked before monetized publishing.
 - Added a CI test to list voices, synthesize one short Vietnamese MP3 and verify its metadata on a free public runner. Audio remains ephemeral and is not uploaded.
+
+
+## Parallel endpoint clarification
+
+- Confirmed from current OpenClaw docs that the `parallel-free` provider is selected with `tools.web.search.provider` and uses its hosted Search MCP internally.
+- Generic MCP clients use `https://mcp.parallel.ai/mcp`; no direct URL is needed in the Gateway config.
+- The paid `parallel` provider is separate and requires `PARALLEL_API_KEY`; none is configured. The runtime only selects `parallel-free`.
