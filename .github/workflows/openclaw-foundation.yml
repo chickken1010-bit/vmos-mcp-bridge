@@ -67,7 +67,7 @@ jobs:
           GEMINI_API_KEY=ci-gemini-placeholder-not-a-real-key GROQ_API_KEY=ci-placeholder-not-a-real-key OPENCLAW_CONFIG_PATH="$tmp/state/openclaw.json" ./openclaw/uppcoder-node/node_modules/.bin/openclaw config validate
       - name: Validate all JSON configs
         run: |
-          node -e "const fs=require('node:fs'); for (const f of ['openclaw/content-job.schema.json','openclaw/uppcoder/openclaw.example.json','openclaw/uppcoder-node/package.json']) JSON.parse(fs.readFileSync(f,'utf8')); const c=JSON.parse(fs.readFileSync('openclaw/uppcoder/openclaw.example.json','utf8')); if(c.plugins.enabled!==true || JSON.stringify(c.plugins.allow)!==JSON.stringify(['google']) || c.agents.defaults.model.primary!=='google/gemini-3.8-flash') process.exit(1)"
+          node -e "const fs=require('node:fs'); for (const f of ['openclaw/content-job.schema.json','openclaw/uppcoder/openclaw.example.json','openclaw/uppcoder-node/package.json']) JSON.parse(fs.readFileSync(f,'utf8')); const c=JSON.parse(fs.readFileSync('openclaw/uppcoder/openclaw.example.json','utf8')); if(c.plugins.enabled!==true || JSON.stringify(c.plugins.allow)!==JSON.stringify(['google','duckduckgo']) || c.tools.web.search.provider!=='duckduckgo' || c.agents.defaults.model.primary!=='google/gemini-3.8-flash') process.exit(1)"
       - name: Check Uppcoder deployment files
         run: test -s openclaw/uppcoder/Dockerfile && grep -q 'ghcr.io/openclaw/openclaw' openclaw/uppcoder/Dockerfile && grep -q 'gateway' openclaw/uppcoder/Dockerfile && test -s openclaw/uppcoder-node/server.mjs
 
