@@ -15,7 +15,7 @@ const providerDefaults = {
   google: { model: "gemini-3.8-flash" },
   groq: { model: "openai/gpt-oss-120b", key: "GROQ_API_KEY", baseUrl: "https://api.groq.com/openai/v1" },
   vaaya: { model: "deepseek/deepseek-v4.1-flash:free", key: "VAAYA_API_KEY", baseUrl: "https://vaaya.ai/api/llm/v1" },
-  openrouter: { model: "openai/gpt-oss-120b:free", key: "OPENROUTER_API_KEY", baseUrl: "https://openrouter.ai/api/v1" }
+  openrouter: { model: "openrouter/free", key: "OPENROUTER_API_KEY", baseUrl: "https://openrouter.ai/api/v1" }
 };
 const availableProviders = [
   ...(googleKeyAvailable ? ["google"] : []),
