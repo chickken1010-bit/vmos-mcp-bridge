@@ -3,6 +3,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import {
   generateFreeSpaceImage,
+  generatePollinationsClassicImage,
   generateFreeSpaceVideo,
   saveFreeAsset
 } from "./free-media.mjs";
@@ -14,9 +15,20 @@ export async function runFreeMediaCommand(args = process.argv.slice(2), env = pr
     throw new Error('Usage: node free-media-cli.mjs <image|video> "<prompt>"');
   }
   const outputDir = env.OPENCLAW_MEDIA_DIR || path.join(env.OPENCLAW_STATE_DIR || path.join(os.homedir(), ".openclaw"), "media");
-  const result = kind === "image"
-    ? await generateFreeSpaceImage({ prompt })
-    : await generateFreeSpaceVideo({ prompt });
+  let result;
+  if (kind === "image") {
+    try {
+      result = await generateFreeSpaceImage({ prompt });
+    } catch (primaryError) {
+      try {
+        result = await generatePollinationsClassicImage({ prompt });
+      } catch (fallbackError) {
+        throw new AggregateError([primaryError, fallbackError], "Both free image providers failed; no paid fallback was attempted.");
+      }
+    }
+  } else {
+    result = await generateFreeSpaceVideo({ prompt });
+  }
   const saved = await saveFreeAsset({
     assetUrl: kind === "image" ? result.imageUrl : result.videoUrl,
     spaceUrl: result.spaceUrl,
