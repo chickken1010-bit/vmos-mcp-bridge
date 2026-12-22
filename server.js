@@ -152,14 +152,15 @@ const server = http.createServer(async (req, res) => {
 <div class="grid"><button onclick="devices()">Danh sách máy</button><button onclick="shot()">Chụp màn hình</button></div>
 <img id="screen" alt="Ảnh màn hình VMOS sẽ hiện ở đây">
 <h3>Lệnh VMOS</h3><p class="hint">Nhập JSON đúng theo tài liệu VMOS API. Chưa tự điền tham số chạm/vuốt vì cần đúng schema của tài khoản/API.</p>
-<select id="op" style="width:100%;padding:12px;background:#1b2634;color:white;border-radius:10px"><option value="click">simulateClick</option><option value="swipe">simulateSwipe</option><option value="inputText">inputText</option></select>
-<textarea id="payload" rows="5" placeholder='{"padCode":"...","x":360,"y":640}'></textarea>
+<select id="op" onchange="template()" style="width:100%;padding:12px;background:#1b2634;color:white;border-radius:10px"><option value="click">simulateClick</option><option value="swipe">simulateSwipe</option><option value="inputText">inputText</option></select>
+<textarea id="payload" rows="5">{"padCodes":["APP67O84I4GOFBOX"],"x":360,"y":640,"width":720,"height":1280}</textarea>
 <button onclick="sendCmd()">Gửi lệnh</button><pre id="out">Sẵn sàng.</pre></main>
 <script>
 const $=id=>document.getElementById(id);
 async function api(path,body={}){const t=$('token').value.trim();if(!t)throw Error('Nhập Bridge token trước');const r=await fetch('/'+path,{method:'POST',headers:{'Authorization':'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw Error(JSON.stringify(j));return j}
 async function devices(){try{$('out').textContent=JSON.stringify(await api('devices',{}),null,2)}catch(e){$('out').textContent=e.message}}
 async function shot(){$('out').textContent='Đang yêu cầu chụp màn hình...';try{const j=await api('screenshot',{padCodes:[$('device').value.trim()],rotation:0,broadcast:false,definition:70});$('out').textContent=JSON.stringify(j,null,2);const x=Array.isArray(j.data)?j.data[0]:j.data;const u=x?.accessUrl||x?.screenshotLink;if(u)$('screen').src=u+'#'+Date.now();else $('out').textContent+='\\nKhông thấy accessUrl trong phản hồi.'}catch(e){$('out').textContent=e.message}}
+function template(){const p=$("device").value.trim();const op=$("op").value;const examples={click:{padCodes:[p],x:360,y:640,width:720,height:1280},swipe:{padCodes:[p],direction:"BOTTOM_TO_TOP",startX:360,startY:1000,endX:360,endY:300,width:720,height:1280},inputText:{padCodes:[p],text:"hello"}};$("payload").value=JSON.stringify(examples[op],null,2)}
 async function sendCmd(){try{const body=JSON.parse($('payload').value);$('out').textContent=JSON.stringify(await api($('op').value,body),null,2)}catch(e){$('out').textContent=e.message}}
 </script></html>`);
     }
@@ -184,11 +185,12 @@ async function sendCmd(){try{const body=JSON.parse($('payload').value);$('out').
         if (decision.done || !decision.action) return send(res, 200, { ok: true, done: true, steps: history, message: decision.message, screenshotMime: shot.mime, screenshotBase64: shot.bytes.toString("base64") });
         const act = decision.action;
         if (act.type === "tap") {
-          await callVmos("click", { padCode, x: Number(act.x), y: Number(act.y) });
+          await callVmos("click", { padCodes: [padCode], x: Number(act.x), y: Number(act.y), width: 720, height: 1280 });
         } else if (act.type === "swipe") {
-          await callVmos("swipe", { padCode, startX: Number(act.startX), startY: Number(act.startY), endX: Number(act.endX), endY: Number(act.endY), duration: Number(act.durationMs || 500) });
+          const dx = Number(act.endX) - Number(act.startX); const dy = Number(act.endY) - Number(act.startY); const direction = Math.abs(dx) >= Math.abs(dy) ? (dx >= 0 ? "LEFT_TO_RIGHT" : "RIGHT_TO_LEFT") : (dy >= 0 ? "TOP_TO_BOTTOM" : "BOTTOM_TO_TOP");
+          await callVmos("swipe", { padCodes: [padCode], direction, startX: Number(act.startX), startY: Number(act.startY), endX: Number(act.endX), endY: Number(act.endY), width: 720, height: 1280 });
         } else if (act.type === "text") {
-          await callVmos("inputText", { padCode, text: String(act.text || "") });
+          await callVmos("inputText", { padCodes: [padCode], text: String(act.text || "") });
         } else {
           throw new Error("Gemini returned unsupported action type");
         }
