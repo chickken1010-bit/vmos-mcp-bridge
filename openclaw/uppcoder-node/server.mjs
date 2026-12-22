@@ -97,7 +97,7 @@ function applyModelConfig(config) {
   if (modelProvider !== "google") {
     addOpenAIProvider(config, modelProvider, modelId, modelBaseUrl, modelApiKeyEnv);
   }
-  if (fallbackModel?.startsWith("groq/") && modelProvider !== "groq") {
+  if (!groqKeyAvailable && modelProvider !== "groq" && config.models?.providers?.groq) {\n    delete config.models.providers.groq;\n  }\n  if (fallbackModel?.startsWith("groq/") && modelProvider !== "groq") {
     addOpenAIProvider(config, "groq", "openai/gpt-oss-120b", "https://api.groq.com/openai/v1", "GROQ_API_KEY");
   }
   return config;
