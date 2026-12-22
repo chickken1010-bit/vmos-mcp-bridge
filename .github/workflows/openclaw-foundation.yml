@@ -21,13 +21,15 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "26.15.1"
       - name: Validate sample job
         run: node openclaw/validate-job.mjs openclaw/examples/sample-job.json
       - name: Run validator positive and negative tests
         run: node openclaw/test-validator.mjs
+      - name: Test Uppcoder Node runtime safeguards
+        run: node --test openclaw/uppcoder-node/server.test.mjs
       - name: Validate all JSON configs
         run: |
-          node -e "for (const f of ['openclaw/content-job.schema.json','openclaw/uppcoder/openclaw.example.json']) JSON.parse(require('node:fs').readFileSync(f,'utf8'))"
+          node -e "for (const f of ['openclaw/content-job.schema.json','openclaw/uppcoder/openclaw.example.json','openclaw/uppcoder-node/package.json']) JSON.parse(require('node:fs').readFileSync(f,'utf8'))"
       - name: Check Uppcoder deployment files
-        run: test -s openclaw/uppcoder/Dockerfile && grep -q 'ghcr.io/openclaw/openclaw' openclaw/uppcoder/Dockerfile && grep -q 'gateway' openclaw/uppcoder/Dockerfile
+        run: test -s openclaw/uppcoder/Dockerfile && grep -q 'ghcr.io/openclaw/openclaw' openclaw/uppcoder/Dockerfile && grep -q 'gateway' openclaw/uppcoder/Dockerfile && test -s openclaw/uppcoder-node/server.mjs
