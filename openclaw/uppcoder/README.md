@@ -8,18 +8,19 @@ Uppcoder currently advertises its Spark free plan as one app + one database, 2 G
 
 - Official plan: https://portal.uppcoder.com/pricing
 - Provider guide: https://portal.uppcoder.com/guides/free-app-hosting-no-credit-card
-- OpenClaw Docker guide: https://docs.openclaw.ai/install/docker
+- Uppcoder developer/runtime model: https://portal.uppcoder.com/developers
+- OpenClaw install requirements: https://docs.openclaw.ai/install
 
 ## Deploy
 
 1. Create/verify an Uppcoder account and select the free Spark plan. Do not add paid extras.
-2. Create an app from the GitHub repository `chickken1010-bit/vmos-mcp-bridge`, branch `openclaw-free-foundation`.
-3. Set the app's build context / Dockerfile path to `openclaw/uppcoder` if the UI supports a subdirectory Dockerfile. If it does not, use a separate repo or configure the build context explicitly; do not replace the bridge's root Dockerfile.
-4. Expose HTTP port `18789`.
-5. Attach persistent storage to `/home/node/.openclaw` and ensure UID 1000 (the official image's `node` user) can write to it.
+2. Create a separate app/stack. Do not attach it to or replace the legacy VMOS Railway service.
+3. Preferred candidate: import this repository's `openclaw-free-foundation` branch and set the build context / Dockerfile path to `openclaw/uppcoder` only if the signed-in dashboard explicitly supports a custom Dockerfile and subdirectory build context.
+4. **Do not assume Dockerfile support.** Uppcoder's public developer guide documents repository import, framework/runtime stacks, and custom start processes, but does not explicitly document arbitrary Dockerfile builds. If the dashboard offers only a language runtime, stop and verify that it provides Node.js 24.16+ (prefer 24.24+ or 26.15.1+) and a persistent writable home directory before attempting a non-Docker install. Node 22 is not supported by current OpenClaw.
+5. If the Dockerfile route is supported, expose HTTP port `18789`, and attach persistent writable storage to `/home/node/.openclaw` for UID 1000 (the official image's `node` user).
 6. Add secret environment variable `OPENCLAW_GATEWAY_TOKEN` using a long random token generated in the provider's secret manager. Never commit it or paste it into GitHub files.
 7. Create `/home/node/.openclaw/openclaw.json` from `openclaw.example.json`. Keep the token in the environment, not in the JSON file.
-8. Start the app and verify the provider reports healthy, then verify the public HTTPS endpoint serves the OpenClaw Control UI. Do not expose the service without token authentication.
+8. Start the app and verify the provider reports healthy, then verify the HTTPS endpoint serves the OpenClaw Control UI. Do not expose the service without token authentication.
 
 ## Resource policy
 
@@ -34,7 +35,8 @@ Uppcoder currently advertises its Spark free plan as one app + one database, 2 G
 ## Important limitations
 
 - This repository contains deployment files and instructions only. It does not create an Uppcoder account, accept terms, provision the app, or deploy it.
-- The provider's GitHub import / Dockerfile subdirectory support and persistent-volume UI must be confirmed in the signed-in dashboard. If unsupported, stop rather than changing the existing bridge's root Dockerfile.
+- Custom Dockerfile import, nested Dockerfile selection, port exposure and persistent-volume behavior must be confirmed in the signed-in dashboard. If any are unsupported, stop rather than changing the existing bridge's root Dockerfile.
+- Spark is limited to one app and one database. Do not assume a second service can be added for free; any task API should be co-located in the same app or deferred until a supported design is verified.
 - The 2 GB Spark allowance is the provider's advertised plan size, not a guarantee of OpenClaw performance.
 - No provider/model credentials are included. OpenClaw may start without a configured model provider but cannot perform useful AI agent work until a supported model is configured.
 - Treat the config volume as sensitive: OpenClaw stores credentials and sign-in state there. Use a dedicated instance and a unique gateway token.
@@ -42,8 +44,9 @@ Uppcoder currently advertises its Spark free plan as one app + one database, 2 G
 ## Completion checklist
 
 - [ ] Spark plan confirmed in account; no paid extras.
-- [ ] App created from this branch and the nested Dockerfile.
-- [ ] Persistent writable state volume mounted.
+- [ ] A supported app/runtime path confirmed; Dockerfile support is not assumed.
+- [ ] App created from this branch.
+- [ ] Persistent writable state mounted.
 - [ ] Gateway token stored as a secret.
 - [ ] Health check passes and Gateway stays online.
 - [ ] Control UI login works with token.
