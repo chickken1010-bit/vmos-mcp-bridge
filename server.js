@@ -151,6 +151,10 @@ const server = http.createServer(async (req, res) => {
 <label>Device code</label><input id="device" value="APP67O84I4GOFBOX">
 <div class="grid"><button onclick="devices()">Danh sách máy</button><button onclick="shot()">Chụp màn hình</button></div>
 <img id="screen" alt="Ảnh màn hình VMOS sẽ hiện ở đây">
+<h3>Gemini điều khiển</h3><p class="hint">Nhập mục tiêu cần làm. Nút Phân tích chỉ đọc màn hình, không chạm vào máy. Nút Chạy sẽ cho Gemini thao tác tối đa số bước đã chọn. Không giao dịch, thanh toán, gửi tin nhắn hoặc xóa dữ liệu.</p>
+<textarea id="task" rows="3" placeholder="Ví dụ: Mở phần cài đặt và cho tôi biết phiên bản Android."></textarea>
+<label>Số bước tối đa</label><select id="maxSteps" style="width:100%;padding:12px;background:#1b2634;color:white;border-radius:10px"><option value="1">1 bước</option><option value="3">3 bước</option><option value="5" selected>5 bước</option><option value="8">8 bước</option></select>
+<div class="grid"><button onclick="runAgent(true)">Phân tích màn hình</button><button onclick="runAgent(false)">Chạy Gemini</button></div>
 <h3>Lệnh VMOS</h3><p class="hint">Nhập JSON đúng theo tài liệu VMOS API. Chưa tự điền tham số chạm/vuốt vì cần đúng schema của tài khoản/API.</p>
 <select id="op" onchange="template()" style="width:100%;padding:12px;background:#1b2634;color:white;border-radius:10px"><option value="click">simulateClick</option><option value="swipe">simulateSwipe</option><option value="inputText">inputText</option></select>
 <textarea id="payload" rows="5">{"padCodes":["APP67O84I4GOFBOX"],"x":360,"y":640,"width":720,"height":1280}</textarea>
@@ -160,6 +164,7 @@ const $=id=>document.getElementById(id);
 async function api(path,body={}){const t=$('token').value.trim();if(!t)throw Error('Nhập Bridge token trước');const r=await fetch('/'+path,{method:'POST',headers:{'Authorization':'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw Error(JSON.stringify(j));return j}
 async function devices(){try{$('out').textContent=JSON.stringify(await api('devices',{}),null,2)}catch(e){$('out').textContent=e.message}}
 async function shot(){$('out').textContent='Đang yêu cầu chụp màn hình...';try{const j=await api('screenshot',{padCodes:[$('device').value.trim()],rotation:0,broadcast:false,definition:70});$('out').textContent=JSON.stringify(j,null,2);const x=Array.isArray(j.data)?j.data[0]:j.data;const u=x?.accessUrl||x?.screenshotLink;if(u)$('screen').src=u+'#'+Date.now();else $('out').textContent+='\\nKhông thấy accessUrl trong phản hồi.'}catch(e){$('out').textContent=e.message}}
+async function runAgent(dryRun){const task=$('task').value.trim();if(!task){$('out').textContent='Nhập nhiệm vụ cho Gemini trước.';return} $('out').textContent=dryRun?'Gemini đang phân tích màn hình (không thao tác)...':'Gemini đang điều khiển VMOS...';try{const j=await api('agent/run',{task,padCode:$('device').value.trim(),maxSteps:Number($('maxSteps').value),dryRun});if(j.screenshotBase64&&j.screenshotMime)$('screen').src='data:'+j.screenshotMime+';base64,'+j.screenshotBase64;$('out').textContent=JSON.stringify({ok:j.ok,done:j.done,message:j.message,analysis:j.analysis,steps:j.steps},null,2)}catch(e){$('out').textContent='Gemini lỗi: '+e.message}}
 function template(){const p=$("device").value.trim();const op=$("op").value;const examples={click:{padCodes:[p],x:360,y:640,width:720,height:1280},swipe:{padCodes:[p],direction:"BOTTOM_TO_TOP",startX:360,startY:1000,endX:360,endY:300,width:720,height:1280},inputText:{padCodes:[p],text:"hello"}};$("payload").value=JSON.stringify(examples[op],null,2)}
 async function sendCmd(){try{const body=JSON.parse($('payload').value);$('out').textContent=JSON.stringify(await api($('op').value,body),null,2)}catch(e){$('out').textContent=e.message}}
 </script></html>`);
@@ -181,6 +186,7 @@ async function sendCmd(){try{const body=JSON.parse($('payload').value);$('out').
       for (let step = 0; step < maxSteps; step++) {
         const shot = await captureImage(padCode);
         const decision = await askGemini(task, shot.bytes, shot.mime, history);
+        if (input.dryRun) return send(res, 200, { ok: true, done: true, analysis: decision.message, message: "Chỉ phân tích; không gửi thao tác tới VMOS.", steps: [], screenshotMime: shot.mime, screenshotBase64: shot.bytes.toString("base64") });
         history.push({ step: step + 1, message: decision.message, action: decision.action || null });
         if (decision.done || !decision.action) return send(res, 200, { ok: true, done: true, steps: history, message: decision.message, screenshotMime: shot.mime, screenshotBase64: shot.bytes.toString("base64") });
         const act = decision.action;
