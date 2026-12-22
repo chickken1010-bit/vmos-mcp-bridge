@@ -3,12 +3,21 @@
     "mode": "local",
     "bind": "lan",
     "port": 18789,
+    "publicOrigin": "https://your-app.example",
     "auth": {
       "mode": "token"
+    },
+    "controlUi": {
+      "allowedOrigins": [
+        "https://your-app.example"
+      ]
     }
   },
   "agents": {
     "defaults": {
+      "model": {
+        "primary": "google/gemini-3.8-flash"
+      },
       "maxConcurrent": 1,
       "subagents": {
         "maxConcurrent": 1,
@@ -18,7 +27,10 @@
     }
   },
   "plugins": {
-    "enabled": false
+    "enabled": true,
+    "allow": [
+      "google"
+    ]
   },
   "tools": {
     "swarm": {
