@@ -91,7 +91,7 @@ Creative Claw's account currently has 25 credits, but this project is not to spe
 | Service | Published free allowance | Fit |
 |---|---|---|
 | Uppcoder Spark (existing app) | 2 GB RAM, 2 GB disk, 1 CPU, 10 GB transfer/month, one app + database, no card, no expiry; nightly backups. | **Keep as primary host.** Existing app already provisioned. |
-| GratisVPS | Official plan: 2 vCPU, 2 GB RAM, 40 GB NVMe, 5 TB/month, $0 for 1 year, email-only, no card/PayPal/phone. Server and data are automatically deleted at year end; shared IP and bandwidth; free plan intended for learning/testing, not busy production. | **Candidate for temporary test VPS**, not a long-term production host. Never store irreplaceable data; back up externally. |
+| GratisVPS | Advertises 2 vCPU, 2 GB RAM, 40 GB NVMe, $0 for 1 year, no card; terms say no uptime guarantee and data deletion at expiry. Trustpilot profile is 1.8/5 from 18 reviews, with 94% one-star and repeated reports of signup blocks/no VPS delivered. | **Blacklist / high risk.** Do not submit user data or credentials; negative fulfillment reputation outweighs the specs. |
 | Simafri Free VPS | Official page: 0.5 vCPU, 512 MB RAM + 1 GB swap, 5 GB NVMe, no card/no expiry while website carries attribution, requires a domain and one free VPS per domain; waiting list. | Too small for agent runtime; possible static site or tiny webhook only. |
 | Render Free | 750 instance hours/month; service sleeps after 15 minutes idle; local filesystem is ephemeral; free Postgres expires after 30 days. | **Blacklist for always-on agent/stateful runtime.** Good for disposable demos only. |
 | Deno Deploy Free | 1M requests/month, 20 GiB egress, 10 active CPU hours/month; scales to zero and has memory-time limits. | Suitable for stateless webhook/API edge, not a persistent agent process. |\n| VPSFree.io | Live inventory shows the actual free renewable offer is 192 MB LXC, 3 GB disk, 100 GB bandwidth, $0/10 days, sponsor step required. The 2 GB KVM spec shown in the hero is a demo node, not the free plan. | **Blacklist for agent runtime.** 192 MB is far too small; sponsor renewals are not worth it. |\n| Wispbyte | Free 512 MB RAM / 1 GB disk, no card, 24/7 uptime; requires one login every 14 days; full CPU core for first 90 seconds; multi-language runtimes. | **Small-service candidate only**, not enough for OpenClaw. |\n| Deplexo | Free 128 MB RAM / 250 MB disk, 100 build minutes/month, always-on, no card. | **Blacklist for this runtime**; only useful for tiny static/API edge tasks. |\n| Getspace free VPS page | A landing page lists up to 32 GB RAM / 8 vCPU at 0€; its main VPS page lists the same plans as paid monthly (e.g. 8 GB = €32/month after discount, 32 GB = €128/month). The free claim is inconsistent with its actual pricing pages and the terms do not establish a no-cost VPS entitlement. | **Blacklist.** Treat as promotional/contradictory, do not register or enter details. |\n| KmerHosting | 256 MB RAM, 1 vCPU, 3 GB disk, 3 GB traffic; requires three social posts/screenshots and monthly renewal. | **Blacklist**; undersized and requires promotional posting. |
@@ -191,7 +191,7 @@ GitHub metadata and source manifests were checked, not just project marketing cl
 - Wispbyte: 512 MB RAM / 1 GB disk, no card, 24/7, but login required every 14 days. Suitable only for a small bot or sidecar, not OpenClaw.
 - Deplexo: 128 MB RAM / 250 MB disk, always-on and no card. Too small for this agent.
 - KmerHosting: 256 MB RAM / 3 GB disk / 3 GB monthly traffic; requires three promotional social posts and monthly renewal. Blacklisted.
-- GratisVPS remains the only verified no-card 2 GB KVM option found in this sweep, but it expires and deletes data after one year.
+- GratisVPS was initially a 2 GB no-card candidate, but the later reputation check found a 1.8/5 Trustpilot score (18 reviews, 94% one-star) and repeated reports of signup blocks/no server delivered. It is now blacklisted despite the advertised specs.
 
 
 ### Official ZeroGPU quota cross-check
@@ -200,3 +200,11 @@ Hugging Face's current docs confirm that existing public ZeroGPU Spaces are free
 Sources:
 - https://huggingface.co/docs/hub/en/spaces-zerogpu
 - https://huggingface.co/docs/hub/en/spaces-api-endpoints
+
+
+### GratisVPS trust / fulfillment check
+
+- Trustpilot currently shows 1.8/5 from 18 reviews, with 94% one-star; several recent reviews report email verification followed by blocks, no server provisioning, or redirection to paid offers. Reviews are user-generated and not proof of fraud, but the pattern is too risky for this project.
+- Its own Terms state the free tier has no uptime guarantee or support commitment and that data is automatically deleted at expiry.
+- Decision changed from candidate to **blacklist / do not register**. Do not submit user email, secrets, or project data there.
+Sources: https://www.trustpilot.com/review/gratisvps.net ; https://gratisvps.net/terms.html
