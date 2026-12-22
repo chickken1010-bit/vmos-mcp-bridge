@@ -1,0 +1,31 @@
+{
+  "gateway": {
+    "mode": "local",
+    "bind": "lan",
+    "port": 18789,
+    "auth": {
+      "mode": "token"
+    }
+  },
+  "agents": {
+    "defaults": {
+      "maxConcurrent": 1,
+      "subagents": {
+        "maxConcurrent": 1,
+        "maxChildrenPerAgent": 1,
+        "maxSpawnDepth": 1
+      }
+    }
+  },
+  "plugins": {
+    "enabled": false
+  },
+  "tools": {
+    "swarm": {
+      "enabled": false
+    }
+  },
+  "cron": {
+    "enabled": false
+  }
+}
