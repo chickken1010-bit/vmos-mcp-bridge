@@ -226,7 +226,7 @@ Sources: https://www.trustpilot.com/review/gratisvps.net ; https://gratisvps.net
 
 - GitHub Codespaces Free: personal Free accounts get 120 core-hours/month and 15 GB-month storage, no payment method required to start. A 2-core machine uses 2 core-hours per wall-clock hour; default idle stop is 30 minutes. If there is no valid payment method, usage is blocked at quota rather than billed. This is a good interactive development sandbox, not always-on hosting.
 - GitHub Actions: standard runners on public repositories are free and unlimited. Current ubuntu-latest runner is 4 vCPU, 16 GB RAM and 14 GB SSD. This is a strong free batch-compute environment for builds, tests and media renders. It is ephemeral and not a persistent VPS.
-- Added a Givemotion CI render job to test deterministic 5-second vertical MP4 output on a public standard runner, without media credits. The first real render passed: npm install, Chromium setup, composition check, MP4 render and ffprobe verification all succeeded. A short-lived 3-day artifact is now uploaded for the synthetic demo.
+- Added a Givemotion CI render job to test deterministic 5-second vertical MP4 output on a public standard runner, without media credits. The first real render passed: npm install, Chromium setup, composition check, MP4 render and ffprobe verification all succeeded. The MP4 is discarded by the ephemeral runner; no artifact is uploaded.
 - Security: because the repository is public, never put private user content, tokens, or secrets in workflow logs or uploaded artifacts.
 Sources:
 - https://docs.github.com/en/billing/concepts/product-billing/github-codespaces
@@ -312,4 +312,4 @@ Sources:
 
 - First real CI render succeeded on a public GitHub runner: installed Givemotion 0.1.9, installed its rendering browser, validated the HTML/CSS composition, rendered a five-second vertical MP4, and verified the MP4 with ffprobe.
 - No paid generation credits, external media API, or private assets were used. This is deterministic motion graphics, not text-to-video diffusion.
-- CI uploads the synthetic demo as a 3-day artifact so it can be inspected. Do not upload private content to public-repo artifacts.
+- The workflow verifies the output and then discards it on the ephemeral runner. No video artifact is published or uploaded.
