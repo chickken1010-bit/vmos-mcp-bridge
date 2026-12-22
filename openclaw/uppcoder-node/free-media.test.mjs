@@ -53,7 +53,7 @@ test("free LTX Space helper submits a bounded text-to-video request and extracts
       assert.equal(data[8], 9);
       return new Response(JSON.stringify({ event_id: "ltx-123" }), { status: 200 });
     }
-    return new Response("event: complete\\ndata: [{\\"video\\":{\\"url\\":\\"https://example.hf.space/clip.mp4\\"}}, 12345]\\n\\n", { status: 200 });
+    return new Response(`event: complete\ndata: [{"video":{"url":"https://example.hf.space/clip.mp4"}}, 12345]\n\n`, { status: 200 });
   };
   const result = await generateFreeSpaceVideo({ prompt: " test clip ", fetchImpl });
   assert.equal(result.videoUrl, "https://example.hf.space/clip.mp4");
@@ -72,6 +72,6 @@ test("free LTX Space helper rejects invalid duration and dimensions", async () =
 test("free LTX Space helper reports provider quota errors", async () => {
   const fetchImpl = async (_url, options = {}) => options.method === "POST"
     ? new Response(JSON.stringify({ event_id: "ltx-err" }), { status: 200 })
-    : new Response("event: error\\ndata: ZeroGPU quota exhausted\\n\\n", { status: 200 });
+    : new Response(`event: error\ndata: ZeroGPU quota exhausted\n\n`, { status: 200 });
   await assert.rejects(generateFreeSpaceVideo({ prompt: "x", fetchImpl }), /ZeroGPU quota exhausted/);
 });
