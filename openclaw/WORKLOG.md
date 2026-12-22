@@ -197,3 +197,12 @@ Updated: 2026-12-23
 
 - AI Horde anonymous image job remained queued for many minutes (position 1,088, later 86), then expired from the service; status returned `RequestNotFound`. The larger request needed 12.28 kudos. No kudos purchased. Marked as production blacklist.
 - One attempt to increase LTX video resolution to 512×512 with texture enhancement failed and returned no usable MP4. The only confirmed free LTX output remains the 256×256, 1.9-second test clip. The adapter's default stays at this conservative size; no automatic paid fallback.
+
+
+## Pollinations Classic keyless image fallback (2026-12-23)
+
+- Verified a live anonymous GET to `image.pollinations.ai`: HTTP 200, image/jpeg, no account or API key.
+- Official docs limit Classic image to one image per 45 seconds per IP and 768×768 maximum; it uses the Sana model.
+- Added `generatePollinationsClassicImage()` to the free-media adapter. CLI now tries Qwen ZeroGPU first and falls back once to Pollinations Classic if Qwen fails.
+- `saveFreeAsset()` now allowlists the exact Pollinations image origin in addition to public Hugging Face Space origins, and tests cover both.
+- Important: the new Pollinations API for text/audio/video requires an API key and positive Quest/paid balance. The legacy keyless text endpoint is retired. Only the Classic image endpoint is accepted as no-credit.
