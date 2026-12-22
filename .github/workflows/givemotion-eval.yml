@@ -1,0 +1,37 @@
+name: Givemotion free render evaluation
+on:
+  push:
+    branches: [givemotion-eval]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GIVEMOTION_NO_SANDBOX: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+      - name: Install Givemotion
+        run: npm install --global givemotion@0.1.9
+      - name: Install rendering browser
+        run: givemotion install
+      - name: Check composition
+        run: givemotion check openclaw/givemotion-eval/video.html
+      - name: Render a five-second vertical MP4
+        run: givemotion render openclaw/givemotion-eval/video.html -o /tmp/content-factory-test.mp4 --quality draft
+      - name: Verify video output
+        run: |
+          test -s /tmp/content-factory-test.mp4
+          ffprobe -v error -show_entries format=duration:stream=codec_name,width,height -of json /tmp/content-factory-test.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: content-factory-givemotion-test
+          path: /tmp/content-factory-test.mp4
+          retention-days: 3
