@@ -5,6 +5,7 @@ on:
     branches: [openclaw-free-foundation]
     paths:
       - "openclaw/**"
+      - "startup-app.sh"
       - ".github/workflows/openclaw-foundation.yml"
   pull_request:
     paths:
