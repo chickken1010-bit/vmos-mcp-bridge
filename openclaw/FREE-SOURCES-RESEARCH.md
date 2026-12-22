@@ -15,7 +15,7 @@ Checked: 2026-12-23. This is a practical shortlist for the Content Factory, not 
 | Provider | Free allowance / conditions | Integration | Decision |
 |---|---|---|---|
 | Groq Free | GPT-OSS 120B/20B: published Free-plan limits include 30 RPM, 1,000 RPD, 8,000 TPM, 200,000 TPD. No paid tier is needed for the Free plan. Exact account limits can vary. | OpenAI-compatible: `https://api.groq.com/openai/v1` | **Keep as primary fallback.** |
-| Vaaya Free LLM | 200,000 tokens/day, 30 RPM, no card; one key per GitHub account aged 90+ days. Free models: DeepSeek V4.1 Flash, GPT-OSS 120B, Gemma 4 26B, GPT-OSS 20B. Free while provider sustains it; no uptime SLA. | OpenAI-compatible: `https://vaaya.ai/api/llm/v1`; default `deepseek/deepseek-v4.1-flash:free` | **Added to runtime provider chain.** Account-age eligibility remains unverified. |
+| Vaaya Free LLM | 200,000 tokens/day, 30 RPM, no card; one key per GitHub account aged 90+ days. Free models: DeepSeek V4.1 Flash, GPT-OSS 120B, Gemma 4 26B, GPT-OSS 20B. Free while provider sustains it; no uptime SLA. | OpenAI-compatible: `https://vaaya.ai/api/llm/v1`; default `vaaya/free` (or explicit `deepseek/deepseek-v4.1-flash:free`) | **Added to runtime provider chain.** Account-age eligibility remains unverified. |
 | OpenRouter free models | Free `:free` models do not require purchased credits; 20 RPM and 50 requests/day before any credit purchase. A purchase is not required and must not be made. | OpenAI-compatible: `https://openrouter.ai/api/v1`; default `openai/gpt-oss-120b:free` | **Added to runtime provider chain.** Low daily request cap. |
 | Google AI Studio / Gemini | Gemini API has free-tier models and project-specific quotas. Current capacity can be unreliable: official developer-forum replies note transient 503 capacity failures and recommend switching to another free model, capped retries, and checking status. | Native Google provider; current runtime supports Gemini. | Keep as optional primary, never sole dependency. |
 | Cloudflare Workers AI | Workers Free includes 10,000 Neurons/day, but some models require paid billing. Workers AI also has metered pricing above free allocation on Paid plans. | OpenAI-compatible endpoint, but needs Account ID and API token. | **Do not auto-wire.** Risk of metered billing if account is on Paid. |
@@ -136,3 +136,11 @@ GitHub metadata and source manifests were checked, not just project marketing cl
 - API docs/schema: https://aihorde.net/api/swagger.json
 - Model status: https://aihorde.net/api/v2/status/models?type=image
 - Anonymous API docs: https://aihorde.net/api/
+
+
+### Verified endpoint corrections
+
+- Vaaya's current page confirms the base endpoint `https://vaaya.ai/api/llm/v1`, model alias `vaaya/free`, and 200,000 tokens/day + 30 RPM. Explicit model IDs are also listed. Eligibility is 90-day GitHub account age for one key per account; no card. Source: https://vaaya.ai/free-llm-api
+- Groq's current official rate-limit table confirms GPT-OSS 120B Free limits are 10 RPM, 100 RPD, 8K TPM, 200K TPD, not 1,000 RPD. Source: https://console.groq.com/docs/rate-limits
+- OpenRouter's current model catalog lists free models with zero prompt/completion price and recommends the dynamic `openrouter/free` router. Static free model availability changes; `openrouter/free` is safer than pinning a single model id. Source: https://openrouter.ai/collections/free-models
+- Hugging Face docs confirm public Spaces are API-callable from HTTP/JS/Python, and the OpenAPI schema is exposed at `/gradio_api/openapi.json`. Public Spaces may still require authentication or rate limits; inspect each Space's schema and queue.
