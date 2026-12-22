@@ -44,6 +44,7 @@ if (!fs.existsSync(configPath)) {
     },
     agents: {
       defaults: {
+        model: { primary: "google/gemini-3.8-flash" },
         maxConcurrent: 1,
         subagents: { maxConcurrent: 1, maxChildrenPerAgent: 1, maxSpawnDepth: 1 }
       }
