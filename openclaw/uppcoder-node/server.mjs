@@ -1,0 +1,77 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { spawn } from "node:child_process";
+
+const port = Number.parseInt(process.env.PORT || process.env.OPENCLAW_GATEWAY_PORT || "18789", 10);
+const token = process.env.OPENCLAW_GATEWAY_TOKEN;
+if (!Number.isInteger(port) || port < 1 || port > 65535) {
+  console.error("PORT must be a valid TCP port.");
+  process.exit(1);
+}
+if (!token || token.length < 32) {
+  console.error("OPENCLAW_GATEWAY_TOKEN is missing or too short. Set a random secret of at least 32 characters.");
+  process.exit(1);
+}
+
+const stateDir = process.env.OPENCLAW_STATE_DIR || path.join(os.homedir(), ".openclaw");
+fs.mkdirSync(stateDir, { recursive: true, mode: 0o700 });
+const configPath = process.env.OPENCLAW_CONFIG_PATH || path.join(stateDir, "openclaw.json");
+
+if (!fs.existsSync(configPath)) {
+  const config = {
+    gateway: {
+      mode: "local",
+      bind: "lan",
+      port,
+      auth: { mode: "token" },
+      ...(process.env.OPENCLAW_CONTROL_UI_ORIGIN
+        ? { controlUi: { allowedOrigins: [process.env.OPENCLAW_CONTROL_UI_ORIGIN] } }
+        : {})
+    },
+    agents: {
+      defaults: {
+        maxConcurrent: 1,
+        subagents: { maxConcurrent: 1, maxChildrenPerAgent: 1, maxSpawnDepth: 1 }
+      }
+    },
+    plugins: { enabled: false },
+    tools: { swarm: { enabled: false } },
+    cron: { enabled: false }
+  };
+  fs.writeFileSync(configPath, JSON.stringify(config, null, 2) + "\n", { mode: 0o600, flag: "wx" });
+  console.log("Created first-run OpenClaw config with single-agent limits.");
+}
+
+const cli = path.resolve("node_modules", ".bin", "openclaw");
+if (!fs.existsSync(cli)) {
+  console.error("OpenClaw CLI is missing. Run npm install before starting the app.");
+  process.exit(1);
+}
+
+const child = spawn(cli, ["gateway", "--bind", "lan", "--port", String(port), "--auth", "token", "--allow-unconfigured"], {
+  stdio: "inherit",
+  env: {
+    ...process.env,
+    OPENCLAW_GATEWAY_PORT: String(port),
+    OPENCLAW_STATE_DIR: stateDir,
+    OPENCLAW_CONFIG_PATH: configPath
+  }
+});
+
+let stopping = false;
+function stop(signal) {
+  if (stopping) return;
+  stopping = true;
+  if (child.exitCode === null) child.kill(signal);
+}
+process.on("SIGTERM", () => stop("SIGTERM"));
+process.on("SIGINT", () => stop("SIGINT"));
+child.on("error", (error) => {
+  console.error("Could not launch OpenClaw Gateway:", error.message);
+  process.exitCode = 1;
+});
+child.on("exit", (code, signal) => {
+  console.log(`OpenClaw Gateway stopped (code=${code}, signal=${signal}).`);
+  process.exitCode = code ?? 1;
+});
