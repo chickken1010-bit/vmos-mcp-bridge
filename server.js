@@ -159,7 +159,7 @@ const server = http.createServer(async (req, res) => {
 const $=id=>document.getElementById(id);
 async function api(path,body={}){const t=$('token').value.trim();if(!t)throw Error('Nhập Bridge token trước');const r=await fetch('/'+path,{method:'POST',headers:{'Authorization':'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw Error(JSON.stringify(j));return j}
 async function devices(){try{$('out').textContent=JSON.stringify(await api('devices',{}),null,2)}catch(e){$('out').textContent=e.message}}
-async function shot(){try{const j=await api('screenshot',{padCodes:[$('device').value.trim()],rotation:0,broadcast:false,definition:70});$('out').textContent=JSON.stringify(j,null,2);const x=Array.isArray(j.data)?j.data[0]:j.data;const u=x?.accessUrl||x?.screenshotLink;if(u)$('screen').src=u+'#'+Date.now();else $('out').textContent+='\nKhông thấy accessUrl trong phản hồi.'}catch(e){$('out').textContent=e.message}}
+async function shot(){$('out').textContent='Đang yêu cầu chụp màn hình...';try{const j=await api('screenshot',{padCodes:[$('device').value.trim()],rotation:0,broadcast:false,definition:70});$('out').textContent=JSON.stringify(j,null,2);const x=Array.isArray(j.data)?j.data[0]:j.data;const u=x?.accessUrl||x?.screenshotLink;if(u)$('screen').src=u+'#'+Date.now();else $('out').textContent+='\\nKhông thấy accessUrl trong phản hồi.'}catch(e){$('out').textContent=e.message}}
 async function sendCmd(){try{const body=JSON.parse($('payload').value);$('out').textContent=JSON.stringify(await api($('op').value,body),null,2)}catch(e){$('out').textContent=e.message}}
 </script></html>`);
     }
