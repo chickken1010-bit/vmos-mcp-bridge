@@ -292,11 +292,17 @@ Sources:
 
 ## Local no-API-key LLM candidate
 
-- `Qwen/Qwen3-0.6B` supports 100+ languages/dialects and has a 32K native context. A Q4_K_M GGUF is 0.484 GB, a reasonable size for a small CPU-only service. The source model is Apache-2.0.
+- `Qwen/Qwen3-0.6B` supports 100+ languages/dialects and has a 32K native context. The official `ggml-org/Qwen3-0.6B-GGUF` Q4_0 GGUF is 428,970,080 bytes (about 0.429 GB), a reasonable size for a small CPU-only service. The source model is Apache-2.0.
 - Proposed host: `llama.cpp` server with context capped at 2K and one CPU thread. This is a small model for routing, summarization, simple extraction and short drafts; not a replacement for a large reasoning model.
 - Added a CI feasibility job that downloads the GGUF and runs llama.cpp under a 1.2 GB RAM / 1 CPU cgroup. The remaining ~800 MB of the 2 GB host is reserved for the Gateway. It must return a real completion before the option is approved.
 - If the test passes, consider it an optional local fallback that requires no API key, no credits and no external inference calls. If it fails or is too slow, keep it as a rejected candidate and do not load it on Uppcoder.
 Sources:
 - https://huggingface.co/Qwen/Qwen3-0.6B
-- https://huggingface.co/tensorblock/Qwen_Qwen3-0.6B-GGUF
+- https://huggingface.co/ggml-org/Qwen3-0.6B-GGUF
 - https://github.com/ggml-org/llama.cpp/blob/master/docs/docker.md
+
+
+### Local model download correction
+
+- The first CI attempt used a third-party GGUF repository path that did not exist (HTTP 404). The correct public official repository is `ggml-org/Qwen3-0.6B-GGUF`, file `Qwen3-0.6B-Q4_0.gguf`, pinned to revision `afe8ad3577aa22500b3cd1c880f153b3b0e1cae8`, 428,970,080 bytes, SHA-256 `da2572f16c06133561ce56accaa822216f2391ef4d37fba427801cd6736417d4`.
+- The OpenClaw core package is now pinned to 2026.12.18 because the official Parallel plugin 2026.12.18 declares peer requirement `openclaw >=2026.12.18`. This is a patch-level alignment, not a change to main.
