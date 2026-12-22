@@ -125,3 +125,14 @@ GitHub metadata and source manifests were checked, not just project marketing cl
 - Oracle Always Free: https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm
 - Uppcoder Spark: https://portal.uppcoder.com/pricing
 - LTX-Video: https://github.com/Lightricks/LTX-Video
+
+
+## Anonymous AI Horde live test (2026-12-23)
+
+- API reachable: `GET https://aihorde.net/api/v2/status/models?type=image` returned HTTP 200 and live volunteer-worker inventory. Examples online at query time: Deliberate (3 workers), AlbedoBase XL (4), Juggernaut XL (4), ICBINP (2), Anima-Turbo (2), Z-Image-Turbo (3).
+- Anonymous generation key `0000000000` accepted for a small 512x512, 20-step request using Deliberate. Job queued successfully: `40892bfa-74d6-46f3-9941-25fe36ce63f5`.
+- A larger 768x768 request was rejected with HTTP 403 `KudosUpfront` and a required 12.28 kudos. No kudos were bought or spent.
+- At the last check, the accepted 512x512 job was still queued: queue position 1088, ETA ~1173 seconds, 3 eligible workers, no fault. The free API works but queue time is unpredictable. It is a valid no-credit backup, not a dependable synchronous service.
+- API docs/schema: https://aihorde.net/api/swagger.json
+- Model status: https://aihorde.net/api/v2/status/models?type=image
+- Anonymous API docs: https://aihorde.net/api/
