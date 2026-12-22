@@ -15,6 +15,9 @@ Uppcoder's official Spark plan currently advertises one app + one database, 2 GB
 
 ## Preferred deployment: native Node stack
 
+The repository root now includes `startup-app.sh`, a custom Express startup hook discovered in Uppcoder's Express runtime. It changes into `openclaw/uppcoder-node`, installs that package, maps Uppcoder's `APP_PORT` to `PORT`, and ensures Node 26.15.1 is used (using the npm-distributed Node binary only when the host runtime is older). This means the existing Express stack can run the nested OpenClaw runtime without requiring a dashboard Root Directory override or custom Start command. The hook is scoped to Uppcoder; Railway's VMOS service continues to use its existing root `server.js` start script.
+
+
 The repository includes a ready-to-run app under `openclaw/uppcoder-node/`. It uses Node 26.15.1, installs the pinned OpenClaw 2026.12.17 npm package, starts one Gateway process with a 1 GB V8 heap ceiling by default, persists state under the app user's home directory, and refuses to start without a strong gateway token and an exact HTTPS browser-origin allowlist.
 
 1. In Uppcoder, confirm the Spark plan is active. Do not buy extras or add paid compute.
