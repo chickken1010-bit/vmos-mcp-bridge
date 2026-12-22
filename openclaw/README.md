@@ -8,32 +8,37 @@ This folder contains the zero-cost Content Factory foundation and deployment tar
 - OpenClaw: independent execution Gateway; VMOS is not required.
 - Content Factory skill and job contract: in this repository.
 - The old VMOS Railway service is left untouched and is not connected to this architecture.
-- Hosting target: Uppcoder Spark (advertised 2 GB RAM / 1 CPU / 2 GB disk), subject to account-side verification.
+- Preferred host: Uppcoder Spark using the documented native Node runtime, subject to account-side provisioning and persistence verification.
 
 ## Hosting decision
 
 Railway Free's 512 MB container repeatedly failed OpenClaw health checks and exceeded its safe memory budget. The service remains a failed experiment; do not treat it as a working Gateway and do not spend money trying to force it.
 
-Uppcoder's public Spark plan page currently advertises one app + one database, 2 GB RAM, 2 GB disk, one CPU core and 10 GB monthly transfer, no card and no time limit:
+Uppcoder's public Spark plan advertises one app + one database, 2 GB RAM, 2 GB disk, one CPU core and 10 GB monthly transfer, with no card and no time limit:
 - https://portal.uppcoder.com/pricing
 - https://portal.uppcoder.com/guides/free-app-hosting-no-credit-card
 
-Deployment files are in `uppcoder/`. They use the official OpenClaw GHCR image and the documented Gateway command. The provider account, app, persistent volume and secrets still need to be configured in Uppcoder's signed-in dashboard. No provider API currently lets this repository provision those resources automatically.
+Uppcoder documents a native Linux container, bare Node stack, npm package installation, Git repository import and custom process/port. The preferred deployment now lives in `uppcoder-node/` and pins Node 26.15.1. It avoids depending on undocumented custom Dockerfile support:
+- https://portal.uppcoder.com/developers
+- https://docs.openclaw.ai/install/node
+
+The provider account, app, runtime secrets and persistent state still need to be configured in the signed-in dashboard. No provider API currently lets this repository provision those resources automatically.
 
 ## Uppcoder deployment status
 
-- [x] Official-image Dockerfile added at `uppcoder/Dockerfile`.
-- [x] Conservative single-worker config example added at `uppcoder/openclaw.example.json`.
-- [x] Step-by-step deployment and zero-cost guardrails documented at `uppcoder/README.md`.
-- [ ] Uppcoder Spark plan confirmed inside the user's account.
-- [ ] App imported from this branch with the nested Dockerfile.
-- [ ] Persistent writable state mounted at `/home/node/.openclaw`.
-- [ ] Gateway token stored as a provider secret.
+- [x] Native Node runtime scaffold added at `uppcoder-node/`.
+- [x] Node 26.15.1 pinned; package engines enforce supported runtime.
+- [x] Gateway bootstrap checks a strong token and never writes it to config or command arguments.
+- [x] Single-agent limits, plugins disabled, swarm disabled, cron disabled.
+- [x] Deployment guide updated for Uppcoder's documented Node stack.
+- [x] Runtime safeguard tests added to GitHub Actions.
+- [ ] Spark plan confirmed inside the user's account.
+- [ ] Native Node app provisioned from this branch.
+- [ ] Provider secret and exact HTTPS Control UI origin configured.
+- [ ] State persistence across restart verified.
 - [ ] Gateway health and Control UI login verified.
 - [ ] Harmless test task completed within resource limits.
 - [ ] Model provider configured with explicit cost controls.
-
-The official OpenClaw Docker guide documents the official image and Gateway command: https://docs.openclaw.ai/install/docker. The config volume contains sensitive sign-in and credential state; keep it private and use a unique token.
 
 ## Railway experiment (historical)
 
@@ -53,9 +58,12 @@ A separate `openclaw-lite` service was created in the existing Railway project w
 - `CHATGPT-HANDOFF.md`: authenticated job handoff design; design only, not a live integration.
 - `content-job.schema.json`: job contract with budget fixed at $0 and draft-only publishing.
 - `validate-job.mjs`: zero-dependency Node.js job validator.
+- `test-validator.mjs`: positive and negative validation tests.
+- `uppcoder-node/server.mjs`: low-resource Gateway bootstrap.
 - `examples/sample-job.json`: sample Vietnamese Minecraft Shorts job.
 
 ## Validation
 
-- The sample job passed local Node.js validation.
-- GitHub Actions run [#4](https://github.com/chickken1010-bit/vmos-mcp-bridge/actions/runs/51132664418) completed successfully for the original foundation checks.
+- Sample job and validator boundary cases are covered by automated tests.
+- GitHub Actions is configured to run on Node 26.15.1, including the Uppcoder runtime safeguard tests.
+- A passing CI run for the latest changes must be confirmed in Actions before calling this branch fully green.
