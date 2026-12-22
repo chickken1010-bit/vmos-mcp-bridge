@@ -90,10 +90,10 @@ Creative Claw's account currently has 25 credits, but this project is not to spe
 | Service | Published free allowance | Fit |
 |---|---|---|
 | Uppcoder Spark (existing app) | 2 GB RAM, 2 GB disk, 1 CPU, 10 GB transfer/month, one app + database, no card, no expiry; nightly backups. | **Keep as primary host.** Existing app already provisioned. |
-| GratisVPS | Advertises 2 vCPU, 2 GB RAM, 40 GB NVMe, 5 TB/month, one year free, no card. Eligibility/application and long-term reliability are not independently verified. | **Candidate only.** Investigate operator, abuse policy, and actual allocation before putting secrets there. |
-| Simafri Free VPS | Advertises 0.5 vCPU, 512 MB RAM, 5 GB NVMe, no card; free while account credit/availability conditions hold. | Too small for the agent runtime; possible tiny webhook only. |
+| GratisVPS | Official plan: 2 vCPU, 2 GB RAM, 40 GB NVMe, 5 TB/month, $0 for 1 year, email-only, no card/PayPal/phone. Server and data are automatically deleted at year end; shared IP and bandwidth; free plan intended for learning/testing, not busy production. | **Candidate for temporary test VPS**, not a long-term production host. Never store irreplaceable data; back up externally. |
+| Simafri Free VPS | Official page: 0.5 vCPU, 512 MB RAM + 1 GB swap, 5 GB NVMe, no card/no expiry while website carries attribution, requires a domain and one free VPS per domain; waiting list. | Too small for agent runtime; possible static site or tiny webhook only. |
 | Render Free | 750 instance hours/month; service sleeps after 15 minutes idle; local filesystem is ephemeral; free Postgres expires after 30 days. | **Blacklist for always-on agent/stateful runtime.** Good for disposable demos only. |
-| Deno Deploy Free | 1M requests/month, 20 GiB egress, 10 active CPU hours/month; scales to zero and has memory-time limits. | Suitable for stateless webhook/API edge, not a persistent agent process. |
+| Deno Deploy Free | 1M requests/month, 20 GiB egress, 10 active CPU hours/month; scales to zero and has memory-time limits. | Suitable for stateless webhook/API edge, not a persistent agent process. |\n| VPSFree.io | Advertises a no-card free KVM instance with 2 vCPU, 2 GB RAM, 40 GB NVMe, IPv4 + IPv6. The public page is inaccessible to independent detail verification and the operator/retention terms are not yet established. | **Do not use yet.** Keep as an unverified lead until terms, operator, provisioning and no-billing behavior are confirmed. |\n| Getspace free VPS page | A landing page lists up to 32 GB RAM / 8 vCPU at 0€; its main VPS page lists the same plans as paid monthly (e.g. 8 GB = €32/month after discount, 32 GB = €128/month). The free claim is inconsistent with its actual pricing pages and the terms do not establish a no-cost VPS entitlement. | **Blacklist.** Treat as promotional/contradictory, do not register or enter details. |
 | Cloudflare Workers Free | 100,000 requests/day, 128 MB memory, 10 ms CPU/invocation. | Suitable for a small webhook/task ingress, not OpenClaw or a long-running worker. |
 | Oracle Cloud Always Free | Compute can be free for life, but most signups require phone and credit-card verification; capacity may be unavailable. | Do not rely on it under the no-card constraint. |
 
@@ -144,3 +144,11 @@ GitHub metadata and source manifests were checked, not just project marketing cl
 - Groq's current official rate-limit table confirms GPT-OSS 120B Free limits are 10 RPM, 100 RPD, 8K TPM, 200K TPD, not 1,000 RPD. Source: https://console.groq.com/docs/rate-limits
 - OpenRouter's current model catalog lists free models with zero prompt/completion price and recommends the dynamic `openrouter/free` router. Static free model availability changes; `openrouter/free` is safer than pinning a single model id. Source: https://openrouter.ai/collections/free-models
 - Hugging Face docs confirm public Spaces are API-callable from HTTP/JS/Python, and the OpenAPI schema is exposed at `/gradio_api/openapi.json`. Public Spaces may still require authentication or rate limits; inspect each Space's schema and queue.
+
+
+## Additional VPS verification (2026-12-23)
+
+- GratisVPS official homepage and terms now explicitly confirm no card/PayPal/phone, 2 vCPU, 2 GB RAM, 40 GB NVMe, 5 TB/month, $0 for one year, then automatic deletion of server and data. Good temporary evaluation VPS if the user chooses it; no deployment or account created.
+- Simafri official page confirms 0.5 vCPU, 512 MB RAM + 1 GB swap, 5 GB NVMe, root/Docker, requires an owned domain and attribution, waiting list. Not suitable for OpenClaw.
+- Getspace free landing page conflicts with its main VPS pricing page: the same 8 GB/4 vCPU tier is listed at €32/month and 32 GB/8 vCPU at €128/month, despite 0€ on the free landing page. Marked blacklist pending proof of a legitimate no-card entitlement.
+- VPSFree.io advertises 2 vCPU/2 GB/40 GB without card, but its page could not be independently opened and operator/terms could not be validated. Marked unverified, do not use yet.
