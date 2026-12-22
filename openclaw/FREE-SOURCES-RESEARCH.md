@@ -47,8 +47,9 @@ Free provider model defaults are set in `openclaw/uppcoder-node/server.mjs`. Do 
 
 Official ZeroGPU docs state:
 - Existing public ZeroGPU Spaces can be used free by all users.
-- Unauthenticated quota: 2 GPU minutes.
+- Unauthenticated shared-pool quota: 2 GPU minutes.
 - Free-account quota: 5 GPU minutes per rolling 24 hours.
+- Quota resets 24 hours after first GPU usage. PRO/Team/Enterprise can exceed quota using prepaid credits, but this project must not use those paid extensions.
 - A free personal account in good standing (verified email and account older than 30 days) can host up to 2 ZeroGPU Spaces.
 - Gradio Spaces expose queue-based API endpoints, so an agent can call them programmatically.
 - Do not use PRO over-quota credits; the project must stop at the free quota.
@@ -191,3 +192,11 @@ GitHub metadata and source manifests were checked, not just project marketing cl
 - Deplexo: 128 MB RAM / 250 MB disk, always-on and no card. Too small for this agent.
 - KmerHosting: 256 MB RAM / 3 GB disk / 3 GB monthly traffic; requires three promotional social posts and monthly renewal. Blacklisted.
 - GratisVPS remains the only verified no-card 2 GB KVM option found in this sweep, but it expires and deletes data after one year.
+
+
+### Official ZeroGPU quota cross-check
+
+Hugging Face's current docs confirm that existing public ZeroGPU Spaces are free to use; unauthenticated access has a 2-minute daily shared quota and free accounts have 5 GPU minutes/day. The free quota resets 24 hours after first GPU usage. Public Gradio Spaces can be called through the documented two-step REST/SSE queue API. No token was used in our image/video tests, so no paid account quota or prepaid credits were consumed.
+Sources:
+- https://huggingface.co/docs/hub/en/spaces-zerogpu
+- https://huggingface.co/docs/hub/en/spaces-api-endpoints
