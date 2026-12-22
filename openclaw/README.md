@@ -26,7 +26,7 @@ The provider account, app, runtime secrets and persistent state still need to be
 
 ## Uppcoder deployment status
 
-- [x] Native Node runtime scaffold added at `uppcoder-node/`.\n- [x] Root `startup-app.sh` hook added for Uppcoder Express stacks, so the nested runtime can launch without a manual root-directory override; Railway VMOS continues using its unchanged root `server.js` entry.
+- [x] Native Node runtime scaffold added at `uppcoder-node/`.\n- [x] Root `startup-app.sh` hook added for Uppcoder Express stacks; it safely fast-forwards a clean checkout from this branch at startup, then launches the nested runtime without a manual root-directory override. Railway VMOS continues using its unchanged root `server.js` entry.
 - [x] Node 26.15.1 pinned; package engines enforce supported runtime.
 - [x] Gateway bootstrap checks a strong token, requires a bare HTTPS origin, pins the Control UI origin allowlist, and never writes the token to config or command arguments.
 - [x] Single-agent limits, Google provider plugin allowlisted only, swarm disabled, cron disabled.
