@@ -1,0 +1,13 @@
+{
+  "type": "content.create",
+  "goal": "Create an original 30-second Vietnamese vertical explainer about three useful Minecraft survival tips. Include sourced facts only where needed.",
+  "constraints": {
+    "budget_usd": 0,
+    "publish_mode": "draft_only",
+    "max_retries_per_step": 2,
+    "platform": "youtube_shorts",
+    "language": "vi",
+    "duration_seconds": 30,
+    "aspect_ratio": "9:16"
+  }
+}
