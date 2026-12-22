@@ -1,8 +1,11 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
 
+const runtimeDir = path.dirname(fileURLToPath(import.meta.url));
+const freeMediaCliPath = path.join(runtimeDir, "free-media-cli.mjs");
 const portValue = process.env.PORT ?? process.env.OPENCLAW_GATEWAY_PORT ?? "18789";
 const port = Number(portValue);
 const token = process.env.OPENCLAW_GATEWAY_TOKEN;
@@ -174,7 +177,8 @@ const child = spawn(cli, ["gateway", "--bind", "lan", "--port", String(port), "-
     NODE_OPTIONS: process.env.NODE_OPTIONS || "--max-old-space-size=1024",
     OPENCLAW_GATEWAY_PORT: String(port),
     OPENCLAW_STATE_DIR: stateDir,
-    OPENCLAW_CONFIG_PATH: configPath
+    OPENCLAW_CONFIG_PATH: configPath,
+    OPENCLAW_FREE_MEDIA_CLI: freeMediaCliPath
   }
 });
 
