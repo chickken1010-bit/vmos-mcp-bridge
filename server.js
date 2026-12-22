@@ -106,6 +106,27 @@ function createMcpServer() {
 const server = http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, "http://localhost");
+    if (req.method === "GET" && url.pathname === "/control") {
+      res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+      return res.end(`<!doctype html><html lang="vi"><meta name="viewport" content="width=device-width,initial-scale=1"><title>VMOS Remote</title>
+<style>body{font:16px system-ui;background:#10151d;color:#eef2f7;margin:0;padding:18px}main{max-width:620px;margin:auto}input,textarea,button{font:inherit;border-radius:10px;padding:12px;border:1px solid #39485a;background:#1b2634;color:white;width:100%;box-sizing:border-box;margin:6px 0}button{background:#2563eb;border:0;font-weight:600}img{width:100%;max-height:70vh;object-fit:contain;background:#080b10;border-radius:12px;margin-top:10px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.hint{color:#aab7c7;font-size:13px}pre{white-space:pre-wrap;word-break:break-word;background:#080b10;padding:10px;border-radius:10px}</style>
+<main><h2>VMOS Remote</h2><p class="hint">Token chỉ lưu trong bộ nhớ trang hiện tại, không lưu vào thiết bị.</p>
+<label>Bridge token</label><input id="token" type="password" placeholder="Dán BRIDGE_TOKEN từ Railway">
+<label>Device code</label><input id="device" value="APP67O84I4GOFBOX">
+<div class="grid"><button onclick="devices()">Danh sách máy</button><button onclick="shot()">Chụp màn hình</button></div>
+<img id="screen" alt="Ảnh màn hình VMOS sẽ hiện ở đây">
+<h3>Lệnh VMOS</h3><p class="hint">Nhập JSON đúng theo tài liệu VMOS API. Chưa tự điền tham số chạm/vuốt vì cần đúng schema của tài khoản/API.</p>
+<select id="op" style="width:100%;padding:12px;background:#1b2634;color:white;border-radius:10px"><option value="click">simulateClick</option><option value="swipe">simulateSwipe</option><option value="inputText">inputText</option></select>
+<textarea id="payload" rows="5" placeholder='{"padCode":"...","x":360,"y":640}'></textarea>
+<button onclick="sendCmd()">Gửi lệnh</button><pre id="out">Sẵn sàng.</pre></main>
+<script>
+const $=id=>document.getElementById(id);
+async function api(path,body={}){const t=$('token').value.trim();if(!t)throw Error('Nhập Bridge token trước');const r=await fetch('/'+path,{method:'POST',headers:{'Authorization':'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json();if(!r.ok)throw Error(JSON.stringify(j));return j}
+async function devices(){try{$('out').textContent=JSON.stringify(await api('devices',{}),null,2)}catch(e){$('out').textContent=e.message}}
+async function shot(){try{const j=await api('screenshot',{padCodes:[$('device').value.trim()],rotation:0,broadcast:false,definition:70});$('out').textContent=JSON.stringify(j,null,2);const x=Array.isArray(j.data)?j.data[0]:j.data;const u=x?.accessUrl||x?.screenshotLink;if(u)$('screen').src=u+'#'+Date.now();else $('out').textContent+='\nKhông thấy accessUrl trong phản hồi.'}catch(e){$('out').textContent=e.message}}
+async function sendCmd(){try{const body=JSON.parse($('payload').value);$('out').textContent=JSON.stringify(await api($('op').value,body),null,2)}catch(e){$('out').textContent=e.message}}
+</script></html>`);
+    }
     if (req.method === "GET" && url.pathname === "/health") {
       return send(res, 200, { ok: true, service: "vmos-mcp-bridge", mcp: "/mcp" });
     }
