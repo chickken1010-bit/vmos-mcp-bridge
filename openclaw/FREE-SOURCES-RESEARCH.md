@@ -20,6 +20,7 @@ Checked: 2026-12-23. This is a practical shortlist for the Content Factory, not 
 | Google AI Studio / Gemini | Free tier exists for some projects, but Google confirms eligibility is account/project-dependent. Gemini 3.8 Flash has low free request caps in some projects (e.g. 5 RPM / 20 RPD) and can return transient 503/timeouts. Gemini 3+ Search grounding is not free on the Free API tier. | Native Google provider. | **Conditional fallback only.** Ordinary generation only; never use Google Search grounding. Fall back on 403/429/503. |
 | Cloudflare Workers AI | Workers Free includes 10,000 Neurons/day. Paid plans can meter usage above allowance and some models require paid billing. | OpenAI-compatible endpoint; requires Account ID and API token. | **Do not auto-wire** until the account billing mode is known. |
 | SambaNova Cloud | Official rate-limit docs define a no-card Free Tier at 20 RPM, 20 RPD and 200,000 TPD per model. But the current official plans page says a payment method and credit purchase are required to run first requests. | OpenAI-compatible: `https://api.sambanova.ai/v1`. | **Unverified / do not wire yet.** Official signup and billing pages conflict; no account was created and no card will be added. |
+| Cohere Trial API | Automatically issued trial key on signup; free, limited to 1,000 API calls/month, Chat endpoint 20 RPM/model. Trial keys are explicitly prohibited for production/commercial use. Card requirement is not stated in the docs. | Cohere Chat API. | **Evaluation only.** No purchase/credits; do not use for monetized content or production. |
 | Together AI | No free trial; minimum $5 credit purchase required before API keys/inference. | OpenAI-compatible. | **Blacklist.** Requires paid credits. |
 | NVIDIA NIM hosted APIs | New accounts may receive 5,000 trial credits; preview access is time-limited and evaluation-only. | NVIDIA API Catalog. | **Blacklist for this project.** Credit-based trial is not a permanent no-credit tier. |
 | Parallel Search Free (OpenClaw web search) | Official `@openclaw/parallel-plugin@2026.12.18`; anonymous MCP endpoint, no account, API key or billing. Shared free tier is rate-limited; the provider requires no API key or billing account. It returns ranked, LLM-optimized excerpts. | OpenClaw provider `parallel-free` (its plugin uses the hosted Search MCP; generic MCP clients use `https://mcp.parallel.ai/mcp`) | **Primary explicit web search provider.** |
@@ -331,3 +332,13 @@ Sources:
 - Generic MCP clients connect to `https://mcp.parallel.ai/mcp` (Streamable HTTP, no auth).
 - OpenClaw's `parallel-free` plugin provider uses the hosted Search MCP endpoint internally; the application only configures `tools.web.search.provider = "parallel-free"`. No direct MCP URL is required in the Gateway config.
 - The paid `parallel` provider is separate and requires `PARALLEL_API_KEY`; no such key is configured.
+
+
+### Cohere trial API
+
+- Cohere issues a free trial key on signup. Official docs limit trial keys to 1,000 API calls/month; Chat endpoints are limited to 20 requests/minute per model.
+- Cohere explicitly prohibits trial-key use for production or commercial purposes. It is suitable only for internal evaluation/prototyping, not the public Content Factory pipeline.
+- The official docs do not clearly state whether a payment card is required at signup; no account was created.
+Sources:
+- https://docs.cohere.com/docs/rate-limits
+- https://cohere.com/pricing
