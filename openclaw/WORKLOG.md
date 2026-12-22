@@ -229,3 +229,15 @@ Updated: 2026-12-23
 - First local-model download failed with 404 because the test URL pointed at a nonexistent third-party repository. Replaced it with the official `ggml-org/Qwen3-0.6B-GGUF` repository, exact Q4_0 filename and pinned immutable revision.
 - Verified file size 428,970,080 bytes and SHA-256 from Hugging Face metadata. CI now checks the file exceeds 400 MB before launching llama.cpp.
 - No production model process was installed or started in Uppcoder.
+
+
+## Givemotion render passed (2026-12-23)
+
+- GitHub Actions job `givemotion-render` passed all steps on the free public runner:
+  - Installed Givemotion 0.1.9.
+  - Installed the browser renderer.
+  - Validated the original HTML/CSS composition.
+  - Rendered a five-second vertical MP4.
+  - Verified the MP4 container/codec/dimensions with ffprobe.
+- This is a genuinely free deterministic motion-graphics route, not a text-to-video AI model. It can create explainers, title cards, captions, transitions and animated infographics without generation credits.
+- Added an Actions artifact upload with 3-day retention for the synthetic demo. No private assets are included.
