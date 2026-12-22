@@ -313,3 +313,14 @@ Sources:
 - First real CI render succeeded on a public GitHub runner: installed Givemotion 0.1.9, installed its rendering browser, validated the HTML/CSS composition, rendered a five-second vertical MP4, and verified the MP4 with ffprobe.
 - No paid generation credits, external media API, or private assets were used. This is deterministic motion graphics, not text-to-video diffusion.
 - The workflow verifies the output and then discards it on the ephemeral runner. No video artifact is published or uploaded.
+
+
+### Microsoft Edge TTS WebSocket (Vietnamese voice candidate)
+
+- Open-source `edge-tts` 7.3.1 can call Microsoft Edge's online neural TTS service without an API key or Azure account. Vietnamese voices include `vi-VN-HoaiMyNeural` and `vi-VN-NamMinhNeural`.
+- This is an unofficial client for the Edge Read Aloud WebSocket, not a supported public Azure Speech API. The endpoint can change or throttle; there is no guaranteed SLA or published quota. Do not claim unlimited usage.
+- Added a one-sentence CI test to verify the voice and produce an MP3 on a public runner without API keys or credits. It does not upload the audio.
+- **Draft/testing candidate only** until the Microsoft service terms and commercial-use rights are checked for the intended publishing use. Do not use for monetized/commercial output based only on the wrapper's "free" claim.
+Sources:
+- https://github.com/rany2/edge-tts
+- https://github.com/trucuit/edge-tts-vietnamese
