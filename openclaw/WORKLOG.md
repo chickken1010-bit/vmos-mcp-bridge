@@ -283,3 +283,14 @@ Updated: 2026-12-23
 - Security note: the first diagnostic probe accidentally printed the VS Code server's process command line, including its session token, into a public Actions log. Later probes were changed to avoid process arguments. The Uppcoder VS Code/editor component should be restarted to rotate that session token.
 
 - Follow-up verification: the candidate HTTPS host `https://kwuictt7-express-openclaw-gateway.apps-2.websson.cloud` returns HTTP 302 to the private-app login, so it is now the bootstrap's validated Control UI origin fallback. The latest deployment reports only `OPENCLAW_GATEWAY_TOKEN` missing; no model provider key is configured yet.
+
+
+## 2026-12-23 continuation: secure vault, Apify tool package, Gateway memory investigation
+
+- AI Control Center now has a persistent encrypted secret vault. Secrets are encrypted with AES-256-GCM using `VAULT_MASTER_KEY` held in Railway service variables; encrypted records are stored on the mounted `/data` volume with restrictive file permissions. The browser receives secret names/status only, never secret values.
+- Supported vault names: `APIFY_TOKEN`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `GATEWAY_TOKEN`, plus custom `CUSTOM_*` names for other API keys/passwords. Login is required for secret listing, saving and deletion.
+- Gateway URL and Gateway token are now persisted (URL in a private config file, token in the encrypted vault), rather than only in process memory.
+- Added automated dashboard test covering unauthenticated denial, setup/login, encrypted storage, custom secret storage, and persistence across process restart. GitHub Actions run completed successfully.
+- Added `openclaw/plugins/apify`: account verification, Apify Store actor search, dataset item reads, and actor execution gated behind `APIFY_ALLOW_PAID_RUNS=true`. Actor execution stays disabled by default to avoid accidental credit usage. GitHub Actions plugin build and validation completed successfully.
+- Apify plugin is not yet loaded by the live Gateway. No `APIFY_TOKEN` is configured on the OpenClaw Railway service, and the dashboard vault has not yet been connected to a Gateway secret-sync mechanism. Do not claim Apify authentication or live Agent tool availability until those are verified.
+- OpenClaw Railway service remains on a 500,000,000-byte memory limit. Logs show RSS reaching about 488 MiB and repeated restarts despite `NODE_OPTIONS=--max-old-space-size=192 --max-semi-space-size=1` and `MALLOC_ARENA_MAX=1`. Deployment can report SUCCESS while the public `/healthz` endpoint still fails. Do not increase memory without explicit confirmation because it may incur charges. Next step is a lighter runtime/configuration or a verified free compute tier, not another blind restart.
