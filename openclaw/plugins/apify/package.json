@@ -1,0 +1,16 @@
+{
+  "name": "openclaw-apify-tools",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Apify Store search and dataset tools for OpenClaw",
+  "dependencies": {
+    "typebox": "^1.1.38"
+  },
+  "peerDependencies": {
+    "openclaw": ">=2026.5.17"
+  },
+  "openclaw": {
+    "extensions": ["./index.js"]
+  }
+}
