@@ -1,0 +1,81 @@
+name: Deploy OpenClaw to Uppcoder
+
+on:
+  push:
+    branches: [openclaw-free-foundation]
+    paths:
+      - "index.js"
+      - "startup-app.sh"
+      - "openclaw/uppcoder-node/**"
+      - ".github/workflows/uppcoder-deploy.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout and syntax-check bootstrap
+        uses: actions/checkout@v4
+        with:
+          ref: openclaw-free-foundation
+      - name: Validate bootstrap syntax
+        run: node --check index.js
+      - name: Prepare SSH identity
+        env:
+          UPPCODER_SSH_PRIVATE_KEY: ${{ secrets.UPPCODER_SSH_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$UPPCODER_SSH_PRIVATE_KEY" || { echo "Missing UPPCODER_SSH_PRIVATE_KEY"; exit 1; }
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$UPPCODER_SSH_PRIVATE_KEY" > "$HOME/.ssh/uppcoder_ed25519"
+          chmod 600 "$HOME/.ssh/uppcoder_ed25519"
+          ssh-keygen -y -f "$HOME/.ssh/uppcoder_ed25519" >/dev/null
+      - name: Back up generated scaffold and deploy branch safely
+        run: |
+          set -euo pipefail
+          ssh -i "$HOME/.ssh/uppcoder_ed25519" -p 2222 -o BatchMode=yes -o IdentitiesOnly=yes -o PreferredAuthentications=publickey -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15 kwuictt7@kwuictt7-express-openclaw-gateway.apps-2.websson.cloud 'set -eu
+          cd /home/uppcoder/app
+          backup="$HOME/.uppcoder-pre-openclaw-$(date -u +%Y%m%dT%H%M%S)"
+          mkdir -m 700 "$backup"
+          cp -p index.js "$backup/index.js.scaffold"
+          cp -p package.json "$backup/package.json.scaffold"
+          if [ -f package-lock.json ]; then cp -p package-lock.json "$backup/package-lock.json.scaffold"; fi
+          git fetch --quiet origin openclaw-free-foundation
+          git show FETCH_HEAD:index.js > "$HOME/.openclaw-index.js.new"
+          mv "$HOME/.openclaw-index.js.new" index.js
+          git reset --hard FETCH_HEAD
+          rm -f "$HOME/.openclaw-bootstrap-status.json"
+          touch index.js
+          printf "BACKUP_DIR=%s\\n" "$backup"
+          printf "DEPLOYED_SHA="
+          git rev-parse HEAD
+          printf "WORKTREE_STATUS_BEGIN\\n"
+          git status --short --branch
+          printf "WORKTREE_STATUS_END\\n"
+          for attempt in $(seq 1 60); do
+            if [ -s "$HOME/.openclaw-bootstrap-status.json" ]; then break; fi
+            sleep 2
+          done
+          if [ -s "$HOME/.openclaw-bootstrap-status.json" ]; then
+            printf "BOOTSTRAP_STATUS_BEGIN\\n"
+            cat "$HOME/.openclaw-bootstrap-status.json"
+            printf "BOOTSTRAP_STATUS_END\\n"
+          else
+            printf "BOOTSTRAP_STATUS_NOT_CREATED\\n"
+            exit 1
+          fi
+          app_port="$(node -e '\''const s=require(process.env.HOME+"/.openclaw-bootstrap-status.json"); process.stdout.write(String(s.port))'\'')"
+          if grep -q '"missing": \[\]' "$HOME/.openclaw-bootstrap-status.json"; then
+            ready=0
+            for attempt in $(seq 1 45); do
+              if curl --fail --silent "http://127.0.0.1:$app_port/healthz" >/dev/null; then ready=1; break; fi
+              sleep 2
+            done
+            if [ "$ready" = "1" ]; then printf "OPENCLAW_GATEWAY_HEALTH_OK\\n"; else printf "OPENCLAW_GATEWAY_HEALTH_NOT_CONFIRMED\\n"; fi
+          else
+            printf "OPENCLAW_WAITING_FOR_REQUIRED_ENVIRONMENT\\n"
+          fi'
