@@ -151,7 +151,7 @@ jobs:
   uppcoder-ssh-probe:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 4
     steps:
       - name: Prepare SSH identity
         env:
@@ -163,7 +163,7 @@ jobs:
           printf '%s\\n' "$UPPCODER_SSH_PRIVATE_KEY" > "$HOME/.ssh/uppcoder_ed25519"
           chmod 600 "$HOME/.ssh/uppcoder_ed25519"
           ssh-keygen -y -f "$HOME/.ssh/uppcoder_ed25519" >/dev/null
-      - name: Verify SSH access and inspect app checkout (read-only)
+      - name: Verify SSH and inspect app checkout without exposing process arguments
         run: |
           set -euo pipefail
           ssh -i "$HOME/.ssh/uppcoder_ed25519" \\
@@ -176,11 +176,28 @@ jobs:
             kwuictt7@kwuictt7-express-openclaw-gateway.apps-2.websson.cloud \\
             'set -eu
              printf "UPPCODER_SSH_AUTH_OK\\n"
-             printf "HOME=%s\\nPWD=%s\\n" "$HOME" "$PWD"
-             id
-             printf "GIT_CHECKOUTS_BEGIN\\n"
-             find "$HOME" -maxdepth 5 -type d -name .git -print 2>/dev/null | head -20
-             printf "GIT_CHECKOUTS_END\\n"
-             printf "RUNTIME_PROCESSES_BEGIN\\n"
-             ps -eo pid,comm,args | grep -E "[n]ode|[o]penclaw" | head -20 || true
-             printf "RUNTIME_PROCESSES_END\\"'
+             printf "HOME=%s\\n" "$HOME"
+             git -C /home/uppcoder/app rev-parse --show-toplevel
+             git -C /home/uppcoder/app branch --show-current
+             git -C /home/uppcoder/app status --short
+             printf "EDITOR_TOKEN_ROTATION_BEGIN\\n"
+             pids="$(ps -eo pid=,comm=,args= | awk '\''$2=="node" && $3 ~ /^\\/opt\\/tools\\/openvscode\\// {print $1}'\'')"
+             if [ -n "$pids" ]; then
+               kill $pids
+               restarted=0
+               for attempt in $(seq 1 30); do
+                 if ps -eo comm=,args= | awk '\''$1=="node" && $2 ~ /^\\/opt\\/tools\\/openvscode\\// {found=1} END {exit !found}'\''; then
+                   restarted=1
+                   break
+                 fi
+                 sleep 2
+               done
+               if [ "$restarted" = "1" ]; then
+                 printf "EDITOR_PROCESS_RESTARTED\\n"
+               else
+                 printf "EDITOR_PROCESS_RESTART_NOT_CONFIRMED\\n"
+               fi
+             else
+               printf "EDITOR_PROCESS_NOT_FOUND\\n"
+             fi
+             printf "EDITOR_TOKEN_ROTATION_END\\n"'
