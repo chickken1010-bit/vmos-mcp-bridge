@@ -71,13 +71,17 @@ test("secret vault requires login and persists encrypted values across restart",
 
     const saved = await post(app.base, "/api/secrets", { name: "APIFY_TOKEN", value: token }, cookie);
     assert.equal(saved.status, 200);
+    const customSaved = await post(app.base, "/api/secrets", { name: "CUSTOM_DATABASE_PASSWORD", value: "database-test-password-123" }, cookie);
+    assert.equal(customSaved.status, 200);
     const listing = await fetch(app.base + "/api/secrets", { headers: { cookie } });
     const listingBody = await listing.text();
     assert.match(listingBody, /APIFY_TOKEN/);
+    assert.match(listingBody, /CUSTOM_DATABASE_PASSWORD/);
     assert.doesNotMatch(listingBody, new RegExp(token));
 
     const encrypted = fs.readFileSync(path.join(dataDir, "secrets.enc"), "utf8");
     assert.doesNotMatch(encrypted, new RegExp(token));
+    assert.doesNotMatch(encrypted, /database-test-password-123/);
 
     await stopServer(app.child);
     app = await startServer(port, dataDir, key);
@@ -86,6 +90,7 @@ test("secret vault requires login and persists encrypted values across restart",
     const newCookie = login.headers.get("set-cookie").split(";")[0];
     const afterRestart = await fetch(app.base + "/api/secrets", { headers: { cookie: newCookie } });
     assert.match(await afterRestart.text(), /APIFY_TOKEN/);
+    assert.match(await (await fetch(app.base + "/api/secrets", { headers: { cookie: newCookie } })).text(), /CUSTOM_DATABASE_PASSWORD/);
   } finally {
     await stopServer(app.child);
     fs.rmSync(dataDir, { recursive: true, force: true });
