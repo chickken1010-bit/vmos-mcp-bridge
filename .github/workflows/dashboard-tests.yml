@@ -1,0 +1,23 @@
+name: AI Control Center tests
+on:
+  push:
+    branches: [openclaw-free-foundation]
+    paths:
+      - "dashboard/**"
+      - ".github/workflows/dashboard-tests.yml"
+  pull_request:
+    paths:
+      - "dashboard/**"
+      - ".github/workflows/dashboard-tests.yml"
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: dashboard
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26.15.1"
+      - run: npm test
