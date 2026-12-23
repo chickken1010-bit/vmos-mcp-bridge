@@ -56,6 +56,32 @@ jobs:
           git show FETCH_HEAD:index.js > "$HOME/.openclaw-index.js.new"
           mv "$HOME/.openclaw-index.js.new" index.js
           git reset --hard FETCH_HEAD
+          umask 077
+          openssl rand -hex 32 > "$HOME/.openclaw-gateway-token"
+          chmod 600 "$HOME/.openclaw-gateway-token"
+          printf "GATEWAY_TOKEN_ROTATED_AND_STORED_PRIVATELY\\n"
+          for pid in $(ps -eo pid=,comm= | awk '$2=="node-MainThread" {print $1}'); do
+            if [ -r "/proc/$pid/cmdline" ]; then
+              cmd="$(tr '\\0' ' ' < "/proc/$pid/cmdline")"
+              case "$cmd" in
+                *"/opt/tools/openvscode/"*)
+                  kill -TERM "$pid" 2>/dev/null || true
+                  printf "EXPOSED_EDITOR_SESSION_PROCESS_RESTART_REQUESTED\\n"
+                  ;;
+              esac
+            fi
+          done
+          for pid in $(ps -eo pid=,comm= | awk '$2=="node" {print $1}'); do
+            if [ -r "/proc/$pid/cmdline" ] && [ "$(readlink "/proc/$pid/cwd" 2>/dev/null || true)" = "/home/uppcoder/app" ]; then
+              cmd="$(tr '\\0' ' ' < "/proc/$pid/cmdline")"
+              case "$cmd" in
+                *"index.js"*)
+                  kill -TERM "$pid" 2>/dev/null || true
+                  printf "OPENCLAW_BOOTSTRAP_RESTART_REQUESTED\\n"
+                  ;;
+              esac
+            fi
+          done
           rm -f "$HOME/.openclaw-bootstrap-status.json"
           touch index.js
           printf "BACKUP_DIR=%s\\n" "$backup"
