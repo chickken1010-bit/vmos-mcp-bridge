@@ -1,0 +1,56 @@
+name: Uppcoder app inspection
+
+on:
+  push:
+    branches: [openclaw-free-foundation]
+    paths:
+      - ".github/workflows/uppcoder-inspect.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Prepare SSH identity
+        env:
+          UPPCODER_SSH_PRIVATE_KEY: ${{ secrets.UPPCODER_SSH_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$UPPCODER_SSH_PRIVATE_KEY"
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$UPPCODER_SSH_PRIVATE_KEY" > "$HOME/.ssh/uppcoder_ed25519"
+          chmod 600 "$HOME/.ssh/uppcoder_ed25519"
+          ssh-keygen -y -f "$HOME/.ssh/uppcoder_ed25519" >/dev/null
+      - name: Inspect Uppcoder checkout and runtime settings without printing secrets
+        run: |
+          set -euo pipefail
+          ssh -i "$HOME/.ssh/uppcoder_ed25519" -p 2222 -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15 kwuictt7@kwuictt7-express-openclaw-gateway.apps-2.websson.cloud 'set -eu
+          cd /home/uppcoder/app
+          printf "APP_ROOT=%s\\n" "$PWD"
+          printf "BRANCH="
+          git branch --show-current
+          printf "REMOTE="
+          git remote get-url origin
+          printf "PACKAGE_DIFF_BEGIN\\n"
+          git diff -- package.json
+          printf "PACKAGE_DIFF_END\\n"
+          printf "LOCAL_PACKAGE_JSON_BEGIN\\n"
+          sed -n "1,120p" package.json
+          printf "LOCAL_PACKAGE_JSON_END\\n"
+          printf "LOCAL_INDEX_JS_BEGIN\\n"
+          sed -n "1,160p" index.js
+          printf "LOCAL_INDEX_JS_END\\n"
+          printf "ENVIRONMENT_PRESENCE_BEGIN\\n"
+          for name in OPENCLAW_GATEWAY_TOKEN OPENCLAW_CONTROL_UI_ORIGIN GEMINI_API_KEY GROQ_API_KEY OPENROUTER_API_KEY PORT APP_PORT; do
+            if printenv "$name" >/dev/null 2>&1; then printf "%s=SET\\n" "$name"; else printf "%s=MISSING\\n" "$name"; fi
+          done
+          printf "OPENCLAW_CONTROL_UI_ORIGIN_VALUE="
+          printenv OPENCLAW_CONTROL_UI_ORIGIN 2>/dev/null || true
+          printf "\\nENVIRONMENT_PRESENCE_END\\n"
+          printf "PROCESS_TREE_BEGIN\\n"
+          ps -eo pid,ppid,comm
+          printf "PROCESS_TREE_END\\n"
+          printf "INSPECTION_DONE\\n"'
