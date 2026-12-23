@@ -12,6 +12,7 @@ const GATEWAY_FILE = path.join(DATA_DIR, "gateway.json");
 const sessions = new Map();
 const rate = new Map();
 const ALLOWED = new Set(["APIFY_TOKEN", "GEMINI_API_KEY", "GROQ_API_KEY", "GATEWAY_TOKEN"]);
+const isAllowedSecret = name => ALLOWED.has(name) || (typeof name === "string" && /^CUSTOM_[A-Z0-9_]{1,48}$/.test(name));
 fs.mkdirSync(DATA_DIR, { recursive: true });
 const html = fs.readFileSync(new URL("./public/index.html", import.meta.url));
 
@@ -72,7 +73,7 @@ function allowed(ip) {
 }
 function secretNames() {
   const vault = readVault();
-  return [...ALLOWED].filter(name => typeof vault[name] === "string").map(name => ({ name, configured: true }));
+  return Object.keys(vault).filter(name => isAllowedSecret(name) && typeof vault[name] === "string").map(name => ({ name, configured: true }));
 }
 async function route(req, res) {
   const url = new URL(req.url, "http://localhost");
@@ -109,7 +110,7 @@ async function route(req, res) {
   }
   if (req.method === "POST" && url.pathname === "/api/secrets") {
     const body = await readBody(req);
-    if (!ALLOWED.has(body.name) || typeof body.value !== "string" || body.value.length < 12 || body.value.length > 8192) return send(res, 400, { error: "Loại thông tin hoặc giá trị không hợp lệ." });
+    if (!isAllowedSecret(body.name) || typeof body.value !== "string" || body.value.length < 8 || body.value.length > 8192) return send(res, 400, { error: "Loại thông tin hoặc giá trị không hợp lệ." });
     try {
       const vault = readVault();
       vault[body.name] = body.value;
@@ -119,7 +120,7 @@ async function route(req, res) {
   }
   if (req.method === "DELETE" && url.pathname.startsWith("/api/secrets/")) {
     const name = decodeURIComponent(url.pathname.slice("/api/secrets/".length));
-    if (!ALLOWED.has(name)) return send(res, 400, { error: "Không hỗ trợ loại bí mật này." });
+    if (!isAllowedSecret(name)) return send(res, 400, { error: "Không hỗ trợ loại bí mật này." });
     try {
       const vault = readVault();
       delete vault[name];
