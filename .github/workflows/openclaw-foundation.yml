@@ -151,7 +151,7 @@ jobs:
   uppcoder-ssh-probe:
     if: github.event_name == 'push'
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 3
     steps:
       - name: Prepare SSH identity
         env:
@@ -160,44 +160,16 @@ jobs:
           set -euo pipefail
           test -n "$UPPCODER_SSH_PRIVATE_KEY" || { echo "Missing repository secret UPPCODER_SSH_PRIVATE_KEY"; exit 1; }
           install -d -m 700 "$HOME/.ssh"
-          printf '%s\\n' "$UPPCODER_SSH_PRIVATE_KEY" > "$HOME/.ssh/uppcoder_ed25519"
+          printf '%s\n' "$UPPCODER_SSH_PRIVATE_KEY" > "$HOME/.ssh/uppcoder_ed25519"
           chmod 600 "$HOME/.ssh/uppcoder_ed25519"
           ssh-keygen -y -f "$HOME/.ssh/uppcoder_ed25519" >/dev/null
-      - name: Verify SSH and inspect app checkout without exposing process arguments
+      - name: Verify SSH and inspect checkout (redacted)
         run: |
           set -euo pipefail
-          ssh -i "$HOME/.ssh/uppcoder_ed25519" \\
-            -p 2222 \\
-            -o BatchMode=yes \\
-            -o IdentitiesOnly=yes \\
-            -o PreferredAuthentications=publickey \\
-            -o StrictHostKeyChecking=accept-new \\
-            -o ConnectTimeout=15 \\
-            kwuictt7@kwuictt7-express-openclaw-gateway.apps-2.websson.cloud \\
-            'set -eu
-             printf "UPPCODER_SSH_AUTH_OK\\n"
-             printf "HOME=%s\\n" "$HOME"
-             git -C /home/uppcoder/app rev-parse --show-toplevel
-             git -C /home/uppcoder/app branch --show-current
-             git -C /home/uppcoder/app status --short
-             printf "EDITOR_TOKEN_ROTATION_BEGIN\\n"
-             pids="$(ps -eo pid=,comm=,args= | awk '\''$2=="node" && $3 ~ /^\\/opt\\/tools\\/openvscode\\// {print $1}'\'')"
-             if [ -n "$pids" ]; then
-               kill $pids
-               restarted=0
-               for attempt in $(seq 1 30); do
-                 if ps -eo comm=,args= | awk '\''$1=="node" && $2 ~ /^\\/opt\\/tools\\/openvscode\\// {found=1} END {exit !found}'\''; then
-                   restarted=1
-                   break
-                 fi
-                 sleep 2
-               done
-               if [ "$restarted" = "1" ]; then
-                 printf "EDITOR_PROCESS_RESTARTED\\n"
-               else
-                 printf "EDITOR_PROCESS_RESTART_NOT_CONFIRMED\\n"
-               fi
-             else
-               printf "EDITOR_PROCESS_NOT_FOUND\\n"
-             fi
-             printf "EDITOR_TOKEN_ROTATION_END\\n"'
+          ssh -i "$HOME/.ssh/uppcoder_ed25519" -p 2222 -o BatchMode=yes -o IdentitiesOnly=yes -o PreferredAuthentications=publickey -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15 kwuictt7@kwuictt7-express-openclaw-gateway.apps-2.websson.cloud 'set -eu
+          printf "UPPCODER_SSH_AUTH_OK\\n"
+          printf "HOME=%s\\n" "$HOME"
+          git -C /home/uppcoder/app rev-parse --show-toplevel
+          git -C /home/uppcoder/app branch --show-current
+          git -C /home/uppcoder/app status --short
+          printf "APP_CHECKOUT_INSPECTION_DONE\\n"'
