@@ -15,8 +15,9 @@ const html = fs.readFileSync(new URL("./public/index.html", import.meta.url));
 const mime = { ".html": "text/html; charset=utf-8" };
 
 function send(res, status, data, headers = {}) {
-  const body = typeof data === "string" ? data : JSON.stringify(data);
-  res.writeHead(status, { "content-type": typeof data === "string" ? "text/html; charset=utf-8" : "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer", "content-security-policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'", ...headers });
+  const isHtml = typeof data === "string" || Buffer.isBuffer(data);
+  const body = isHtml ? data : JSON.stringify(data);
+  res.writeHead(status, { "content-type": isHtml ? "text/html; charset=utf-8" : "application/json; charset=utf-8", "cache-control": "no-store", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer", "content-security-policy": "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'", ...headers });
   res.end(body);
 }
 function cookie(res, value) {
