@@ -1,0 +1,23 @@
+name: Uppcoder app origin probe
+
+on:
+  push:
+    branches: [openclaw-free-foundation]
+    paths:
+      - ".github/workflows/uppcoder-origin-probe.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Check candidate HTTPS app origin without following redirects
+        run: |
+          set -euo pipefail
+          for path in / /health /healthz; do
+            code="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' --max-time 12 "https://kwuictt7-express-openclaw-gateway.apps-2.websson.cloud$path" || true)"
+            printf "%s HTTP %s\\n" "$path" "$code"
+          done
