@@ -113,7 +113,7 @@ test("saveFreeAsset rejects cross-origin URLs and unexpected media types", async
       outputDir: dir,
       mediaType: "image",
       fetchImpl: async () => { throw new Error("must not fetch"); }
-    }), /same HTTPS Hugging Face Space/);
+    }), /exact approved HTTPS media source/);
     await assert.rejects(saveFreeAsset({
       assetUrl: DEFAULT_FREE_IMAGE_SPACE + "/file.png",
       spaceUrl: DEFAULT_FREE_IMAGE_SPACE,
