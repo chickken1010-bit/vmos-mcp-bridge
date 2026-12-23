@@ -10,6 +10,10 @@ on:
       - ".github/workflows/uppcoder-deploy.yml"
   workflow_dispatch:
 
+concurrency:
+  group: uppcoder-deploy
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -68,8 +72,8 @@ jobs:
             printf "BOOTSTRAP_STATUS_NOT_CREATED\\n"
             exit 1
           fi
-          app_port="$(node -e '\''const s=require(process.env.HOME+"/.openclaw-bootstrap-status.json"); process.stdout.write(String(s.port))'\'')"
-          if node -e "const s=require(process.env.HOME+'/.openclaw-bootstrap-status.json'); process.exit(s.missing.length ? 1 : 0)"; then
+          app_port="$(sed -n "s/.*\"port\":[[:space:]]*\\([0-9][0-9]*\\).*/\\1/p" "$HOME/.openclaw-bootstrap-status.json" | head -1)"
+          if grep -Fq "\"missing\": []" "$HOME/.openclaw-bootstrap-status.json"; then
             ready=0
             for attempt in $(seq 1 45); do
               if curl --fail --silent "http://127.0.0.1:$app_port/healthz" >/dev/null; then ready=1; break; fi
