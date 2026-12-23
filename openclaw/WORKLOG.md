@@ -276,7 +276,7 @@ Updated: 2026-12-23
 
 - Added the repository Actions secret `UPPCODER_SSH_PRIVATE_KEY` and verified it from GitHub Actions; SSH public-key authentication to the existing Uppcoder `openclaw-gateway` stack succeeds.
 - Confirmed the app checkout is `/home/uppcoder/app`, on `openclaw-free-foundation`, with origin `https://github.com/chickken1010-bit/vmos-mcp-bridge.git`.
-- Backed up the Uppcoder-generated Express scaffold under `/home/uppcoder/.uppcoder-pre-openclaw-20261223T054445`. Preserved generated `node_modules/` and `package-lock.json` as untracked files.
+- Backed up the original Uppcoder-generated Express scaffold under `/home/uppcoder/.uppcoder-pre-openclaw-20261223T054313`; later deployment runs also created rollback snapshots. Preserved generated `node_modules/` and `package-lock.json` as untracked files.
 - Deployed the tracked Uppcoder `index.js` bootstrap and synchronized the app checkout to commit `f0f85a1af4e1de08c81b957237cdab2ab55a5a52`. The bootstrap runs under Node `v26.15.1` on port `8000` and displays a setup page rather than crashing when required settings are absent.
 - Verified the app process created `~/.openclaw-bootstrap-status.json`. Current blockers: `OPENCLAW_GATEWAY_TOKEN` and `OPENCLAW_CONTROL_UI_ORIGIN` are missing; no model provider key is configured. The Gateway is therefore prepared but not yet started. The app remains private.
 - Added a guarded SSH deployment workflow. Future deployments refuse to overwrite tracked local edits; the VMOS `main` branch and legacy Railway service remain untouched.
