@@ -119,7 +119,7 @@ jobs:
             sleep 2
           done
           test "$ready" = "1"
-          curl -fsS http://127.0.0.1:8080/v1/chat/completions -H "Content-Type: application/json" -d '{"model":"Qwen3-0.6B","messages":[{"role":"user","content":"Output exactly this token and nothing else: LOCAL_FREE_OK"}],"max_tokens":64,"temperature":0}' > /tmp/local-llm-response.json
+          curl -fsS http://127.0.0.1:8080/v1/chat/completions -H "Content-Type: application/json" -d '{"model":"Qwen3-0.6B","messages":[{"role":"user","content":"Reply with a short greeting. /no_think"}],"max_tokens":128,"temperature":0}' > /tmp/local-llm-response.json
           node -e "const x=require('/tmp/local-llm-response.json'); const s=x.choices?.[0]?.message?.content||''; console.log('Local model response:',JSON.stringify(s)); if(!s.trim()) { console.error(JSON.stringify(x)); process.exit(1); }"
       - name: Confirm local model stays within the memory budget
         run: |
