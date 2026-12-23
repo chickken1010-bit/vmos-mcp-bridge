@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import crypto from "node:crypto";
 import os from "node:os";
 import path from "node:path";
 import http from "node:http";
@@ -7,6 +8,23 @@ import { spawn } from "node:child_process";
 const appRoot = process.env.APP_DIR || process.cwd();
 const port = Number(process.env.APP_PORT || process.env.PORT || 8000);
 const statusPath = path.join(os.homedir(), ".openclaw-bootstrap-status.json");
+
+const gatewayTokenPath = path.join(os.homedir(), ".openclaw-gateway-token");
+if (!process.env.OPENCLAW_GATEWAY_TOKEN || process.env.OPENCLAW_GATEWAY_TOKEN.length < 32) {
+  let persistedToken = "";
+  try {
+    persistedToken = fs.readFileSync(gatewayTokenPath, "utf8").trim();
+  } catch {}
+  if (persistedToken.length < 32) {
+    persistedToken = crypto.randomBytes(32).toString("hex");
+    fs.writeFileSync(gatewayTokenPath, persistedToken + "\\n", { mode: 0o600 });
+    fs.chmodSync(gatewayTokenPath, 0o600);
+    console.log("Generated a new private OpenClaw gateway token.");
+  } else {
+    console.log("Loaded the private OpenClaw gateway token from the protected state file.");
+  }
+  process.env.OPENCLAW_GATEWAY_TOKEN = persistedToken;
+}
 
 function validOrigin(value) {
   try {
