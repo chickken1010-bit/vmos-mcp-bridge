@@ -270,3 +270,14 @@ Updated: 2026-12-23
 - Because the Gateway already registers `openclaw/skills` via `skills.load.extraDirs`, the agent can now discover the Givemotion skill.
 - Updated the Content Factory skill to use Givemotion for deterministic motion graphics with one render worker, a persistent browser cache, and no auto-publishing. It uses `npx` on demand rather than adding a large renderer/browser to the Node dependency set.
 - If Chrome or FFmpeg cannot be installed safely on the host, use the free LTX short-video fallback; do not loop or spend paid credits.
+
+
+## 2026-12-23 — Uppcoder SSH access and first branch deployment
+
+- Added the repository Actions secret `UPPCODER_SSH_PRIVATE_KEY` and verified it from GitHub Actions; SSH public-key authentication to the existing Uppcoder `openclaw-gateway` stack succeeds.
+- Confirmed the app checkout is `/home/uppcoder/app`, on `openclaw-free-foundation`, with origin `https://github.com/chickken1010-bit/vmos-mcp-bridge.git`.
+- Backed up the Uppcoder-generated Express scaffold under `/home/uppcoder/.uppcoder-pre-openclaw-20261223T054445`. Preserved generated `node_modules/` and `package-lock.json` as untracked files.
+- Deployed the tracked Uppcoder `index.js` bootstrap and synchronized the app checkout to commit `f0f85a1af4e1de08c81b957237cdab2ab55a5a52`. The bootstrap runs under Node `v26.15.1` on port `8000` and displays a setup page rather than crashing when required settings are absent.
+- Verified the app process created `~/.openclaw-bootstrap-status.json`. Current blockers: `OPENCLAW_GATEWAY_TOKEN` and `OPENCLAW_CONTROL_UI_ORIGIN` are missing; no model provider key is configured. The Gateway is therefore prepared but not yet started. The app remains private.
+- Added a guarded SSH deployment workflow. Future deployments refuse to overwrite tracked local edits; the VMOS `main` branch and legacy Railway service remain untouched.
+- Security note: the first diagnostic probe accidentally printed the VS Code server's process command line, including its session token, into a public Actions log. Later probes were changed to avoid process arguments. The Uppcoder VS Code/editor component should be restarted to rotate that session token.
