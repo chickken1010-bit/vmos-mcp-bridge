@@ -1,0 +1,27 @@
+name: Apify plugin validation
+on:
+  push:
+    branches: [openclaw-free-foundation]
+    paths:
+      - "openclaw/plugins/apify/**"
+      - ".github/workflows/apify-plugin.yml"
+  pull_request:
+    paths:
+      - "openclaw/plugins/apify/**"
+      - ".github/workflows/apify-plugin.yml"
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: openclaw/plugins/apify
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "26.15.1"
+          cache: npm
+          cache-dependency-path: openclaw/plugins/apify/package-lock.json
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npm run plugin:build
+      - run: npm run plugin:validate
