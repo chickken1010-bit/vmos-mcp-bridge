@@ -69,7 +69,7 @@ jobs:
             exit 1
           fi
           app_port="$(node -e '\''const s=require(process.env.HOME+"/.openclaw-bootstrap-status.json"); process.stdout.write(String(s.port))'\'')"
-          if grep -q '"missing": \[\]' "$HOME/.openclaw-bootstrap-status.json"; then
+          if node -e "const s=require(process.env.HOME+'/.openclaw-bootstrap-status.json'); process.exit(s.missing.length ? 1 : 0)"; then
             ready=0
             for attempt in $(seq 1 45); do
               if curl --fail --silent "http://127.0.0.1:$app_port/healthz" >/dev/null; then ready=1; break; fi
