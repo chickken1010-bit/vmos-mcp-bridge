@@ -11,6 +11,15 @@
     "openclaw": ">=2026.5.17"
   },
   "openclaw": {
-    "extensions": ["./index.js"]
+    "extensions": [
+      "./index.js"
+    ]
+  },
+  "scripts": {
+    "plugin:build": "openclaw plugins build --entry ./index.js",
+    "plugin:validate": "openclaw plugins validate --entry ./dist/index.js"
+  },
+  "devDependencies": {
+    "openclaw": "2026.12.18"
   }
 }
