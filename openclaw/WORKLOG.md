@@ -281,3 +281,5 @@ Updated: 2026-12-23
 - Verified the app process created `~/.openclaw-bootstrap-status.json`. Current blockers: `OPENCLAW_GATEWAY_TOKEN` and `OPENCLAW_CONTROL_UI_ORIGIN` are missing; no model provider key is configured. The Gateway is therefore prepared but not yet started. The app remains private.
 - Added a guarded SSH deployment workflow. Future deployments refuse to overwrite tracked local edits; the VMOS `main` branch and legacy Railway service remain untouched.
 - Security note: the first diagnostic probe accidentally printed the VS Code server's process command line, including its session token, into a public Actions log. Later probes were changed to avoid process arguments. The Uppcoder VS Code/editor component should be restarted to rotate that session token.
+
+- Follow-up verification: the candidate HTTPS host `https://kwuictt7-express-openclaw-gateway.apps-2.websson.cloud` returns HTTP 302 to the private-app login, so it is now the bootstrap's validated Control UI origin fallback. The latest deployment reports only `OPENCLAW_GATEWAY_TOKEN` missing; no model provider key is configured yet.
