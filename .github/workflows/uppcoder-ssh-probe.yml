@@ -1,0 +1,48 @@
+name: Uppcoder SSH connectivity probe
+
+on:
+  push:
+    branches: [openclaw-free-foundation]
+    paths:
+      - ".github/workflows/uppcoder-ssh-probe.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Prepare SSH identity
+        env:
+          UPPCODER_SSH_PRIVATE_KEY: ${{ secrets.UPPCODER_SSH_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$UPPCODER_SSH_PRIVATE_KEY" || { echo "Missing repository secret UPPCODER_SSH_PRIVATE_KEY"; exit 1; }
+          install -d -m 700 "$HOME/.ssh"
+          printf '%s\n' "$UPPCODER_SSH_PRIVATE_KEY" > "$HOME/.ssh/uppcoder_ed25519"
+          chmod 600 "$HOME/.ssh/uppcoder_ed25519"
+          ssh-keygen -y -f "$HOME/.ssh/uppcoder_ed25519" >/dev/null
+      - name: Verify SSH access and inspect app checkout (read-only)
+        run: |
+          set -euo pipefail
+          ssh -i "$HOME/.ssh/uppcoder_ed25519" \
+            -p 2222 \
+            -o BatchMode=yes \
+            -o IdentitiesOnly=yes \
+            -o PreferredAuthentications=publickey \
+            -o StrictHostKeyChecking=accept-new \
+            -o ConnectTimeout=15 \
+            kwuictt7@kwuictt7-express-openclaw-gateway.apps-2.websson.cloud \
+            'set -eu
+             printf "UPPCODER_SSH_AUTH_OK\n"
+             printf "HOME=%s\nPWD=%s\n" "$HOME" "$PWD"
+             id
+             printf "GIT_CHECKOUTS_BEGIN\n"
+             find "$HOME" -maxdepth 5 -type d -name .git -print 2>/dev/null | head -20
+             printf "GIT_CHECKOUTS_END\n"
+             printf "RUNTIME_PROCESSES_BEGIN\n"
+             ps -eo pid,comm,args | grep -E "[n]ode|[o]penclaw" | head -20 || true
+             printf "RUNTIME_PROCESSES_END\n"'
