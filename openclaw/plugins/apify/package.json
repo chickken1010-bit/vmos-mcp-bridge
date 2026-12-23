@@ -12,11 +12,11 @@
   },
   "openclaw": {
     "extensions": [
-      "./index.js"
+      "./dist/index.js"
     ]
   },
   "scripts": {
-    "plugin:build": "openclaw plugins build --entry ./index.js",
+    "plugin:build": "mkdir -p dist && cp index.js dist/index.js && openclaw plugins build --entry ./dist/index.js",
     "plugin:validate": "openclaw plugins validate --entry ./dist/index.js"
   },
   "devDependencies": {
