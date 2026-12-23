@@ -20,8 +20,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "26.15.1"
-          cache: npm
-          cache-dependency-path: openclaw/plugins/apify/package-lock.json
       - run: npm install --ignore-scripts --no-audit --no-fund
       - run: npm run plugin:build
       - run: npm run plugin:validate
