@@ -30,6 +30,11 @@ if (!process.env.OPENCLAW_CONTROL_UI_ORIGIN) {
   }
 }
 
+if (!process.env.OPENCLAW_CONTROL_UI_ORIGIN) {
+  process.env.OPENCLAW_CONTROL_UI_ORIGIN = "https://kwuictt7-express-openclaw-gateway.apps-2.websson.cloud";
+  console.log("Using the verified private Uppcoder app origin.");
+}
+
 const required = {
   OPENCLAW_GATEWAY_TOKEN: Boolean(process.env.OPENCLAW_GATEWAY_TOKEN && process.env.OPENCLAW_GATEWAY_TOKEN.length >= 32),
   OPENCLAW_CONTROL_UI_ORIGIN: Boolean(validOrigin(process.env.OPENCLAW_CONTROL_UI_ORIGIN || ""))
@@ -51,7 +56,7 @@ if (status.missing.length) {
   console.error(`OpenClaw is waiting for required Uppcoder variables: ${status.missing.join(", ")}`);
   const server = http.createServer((_req, res) => {
     res.writeHead(503, { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" });
-    res.end(`<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OpenClaw setup required</title><style>body{font:16px system-ui;background:#10151d;color:#eef2f7;padding:24px;max-width:720px;margin:auto}code{background:#202b39;padding:3px 7px;border-radius:6px}li{margin:10px 0}.muted{color:#aab7c7}</style><h1>OpenClaw gateway is prepared</h1><p>The runtime is deployed, but Uppcoder is missing required environment variables:</p><ul>${status.missing.map((name) => `<li><code>${name}</code></li>`).join("")}</ul><p>Set each variable in the Uppcoder app's environment/secrets, then restart the app. The gateway token must be at least 32 random characters. The Control UI origin must be the exact HTTPS app origin, without a path or trailing slash.</p><p class="muted">No secret values are shown or stored in this page.</p></html>`);
+    res.end(`<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OpenClaw setup required</title><style>body{font:16px system-ui;background:#10151d;color:#eef2f7;padding:24px;max-width:720px;margin:auto}code{background:#202b39;padding:3px 7px;border-radius:6px}li{margin:10px 0}.muted{color:#aab7c7}</style><h1>OpenClaw gateway is prepared</h1><p>The runtime is deployed, but Uppcoder is missing required environment variables:</p><ul>${status.missing.map((name) => `<li><code>${name}</code></li>`).join("")}</ul><p>Set the missing variable in the Uppcoder app's environment/secrets, then restart the app. The gateway token must be at least 32 random characters.</p>${status.modelProviderConfigured ? "" : "<p>For AI replies, also add a free-tier <code>GEMINI_API_KEY</code> or <code>GROQ_API_KEY</code>. This is separate from Gateway startup.</p>"}<p class="muted">No secret values are shown or stored in this page.</p></html>`);
   });
   server.listen(port, "0.0.0.0", () => console.log(`OpenClaw setup page listening on port ${port}.`));
 } else {
