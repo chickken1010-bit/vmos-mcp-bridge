@@ -43,6 +43,10 @@ jobs:
           set -euo pipefail
           ssh -i "$HOME/.ssh/uppcoder_ed25519" -p 2222 -o BatchMode=yes -o IdentitiesOnly=yes -o PreferredAuthentications=publickey -o StrictHostKeyChecking=accept-new -o ConnectTimeout=15 kwuictt7@kwuictt7-express-openclaw-gateway.apps-2.websson.cloud 'set -eu
           cd /home/uppcoder/app
+          if ! git diff --quiet || ! git diff --cached --quiet; then
+            printf "LOCAL_TRACKED_CHANGES_PRESENT; refusing to overwrite app edits\\n"
+            exit 1
+          fi
           backup="$HOME/.uppcoder-pre-openclaw-$(date -u +%Y%m%dT%H%M%S)"
           mkdir -m 700 "$backup"
           cp -p index.js "$backup/index.js.scaffold"
