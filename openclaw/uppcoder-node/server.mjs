@@ -29,7 +29,7 @@ const availableProviders = [
 const modelProvider = process.env.OPENCLAW_MODEL_PROVIDER || availableProviders[0] || "google";
 const selectedProvider = providerDefaults[modelProvider];
 const modelId = process.env.OPENCLAW_MODEL_ID || selectedProvider?.model || "gemini-3.8-flash";
-const modelApiKeyEnv = process.env.OPENCLAW_MODEL_API_KEY_ENV || selectedProvider?.key;
+const modelApiKeyEnv = process.env.OPENCLAW_MODEL_API_KEY_ENV || (modelProvider === "google" ? (process.env.GEMINI_API_KEY ? "GEMINI_API_KEY" : process.env.GOOGLE_API_KEY ? "GOOGLE_API_KEY" : "GEMINI_API_KEY") : selectedProvider?.key);
 const modelBaseUrl = process.env.OPENCLAW_MODEL_BASE_URL || selectedProvider?.baseUrl;
 const fallbackModels = availableProviders
   .filter((provider) => provider !== modelProvider)
